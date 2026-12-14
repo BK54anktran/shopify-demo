@@ -14,7 +14,9 @@
     "xm_footer": {
       "type": "xm-footer",
       "settings": {
-        "menu_1": "footer"
+        "menu_1": "footer",
+        "facebook": "https://www.facebook.com/HEADHungPhatBaTri/",
+        "tiktok": "https://www.tiktok.com/@xemayhungphat9999"
       }
     }
   },
