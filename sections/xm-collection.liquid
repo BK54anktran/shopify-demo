@@ -1,111 +1,168 @@
-{%- comment -%} Trang bảng giá xe máy: chuyển từ ProductList.tsx của xemayhungphat.vn {%- endcomment -%}
-{%- assign cur_sort = collection.sort_by | default: collection.default_sort_by -%}
-{%- assign brand_handles = 'honda|yamaha|sym|kymco|vinfast|xe-nhap-khau' | split: '|' -%}
-{%- paginate collection.products by 12 -%}
-<div class="xm xm-col">
+{%- comment -%} Bảng giá xe máy: lọc nhiều hãng, thanh trượt giá, sắp xếp và phân trang chạy ngay trên trang (giống ProductList.tsx của xemayhungphat.vn) {%- endcomment -%}
+{%- assign vendor_names = 'Honda|Yamaha|SYM|Xe nhập khẩu|Kymco|VinFast' | split: '|' -%}
+{%- assign vendor_handles = 'honda|yamaha|sym|xe-nhap-khau|kymco|vinfast' | split: '|' -%}
+{%- assign init_vendor = '' -%}
+{%- for h in vendor_handles -%}{%- if collection.handle == h -%}{%- assign init_vendor = vendor_names[forloop.index0] -%}{%- endif -%}{%- endfor -%}
+<div class="xm xm-col" id="xm-col" data-init-vendor="{{ init_vendor | escape }}">
   <div class="xm-col__in">
     <nav class="xm-col__crumb" aria-label="Breadcrumb"><a href="/">Trang chủ</a> › <b>{% if collection.handle == 'all' %}Bảng giá xe máy{% else %}{{ collection.title }}{% endif %}</b></nav>
     <div class="xm-col__grid">
       <aside class="xm-col__side">
-        <form id="xm-col-form" method="get" action="{{ collection.url }}">
-          <fieldset>
-            <legend>Hãng xe</legend>
-            <ul>
-              <li><a href="/collections/all"{% if collection.handle == 'all' %} class="is-on"{% endif %}><i></i>Tất cả xe</a></li>
-              {%- for h in brand_handles -%}
-                {%- assign bc = collections[h] -%}
-                {%- if bc.handle != blank -%}
-                  <li><a href="{{ bc.url }}"{% if collection.handle == bc.handle %} class="is-on"{% endif %}><i></i>{{ bc.title }} <span>({{ bc.products_count }})</span></a></li>
-                {%- endif -%}
-              {%- endfor -%}
-            </ul>
-          </fieldset>
-          {%- for f in collection.filters -%}
-            {%- if f.type == 'price_range' -%}
-              <fieldset>
-                <legend>Giá xe (₫)</legend>
-                <div class="xm-col__price">
-                  <input type="number" min="0" inputmode="numeric" name="{{ f.min_value.param_name }}" placeholder="0"{% if f.min_value.value != null %} value="{{ f.min_value.value | divided_by: 100 }}"{% endif %} aria-label="Giá từ">
-                  <span>–</span>
-                  <input type="number" min="0" inputmode="numeric" name="{{ f.max_value.param_name }}" placeholder="{{ f.range_max | divided_by: 100 }}"{% if f.max_value.value != null %} value="{{ f.max_value.value | divided_by: 100 }}"{% endif %} aria-label="Giá đến">
-                </div>
-              </fieldset>
-            {%- endif -%}
-          {%- endfor -%}
-          <input type="hidden" name="sort_by" value="{{ cur_sort }}">
-          <button type="submit" class="xm-col__apply">Áp dụng</button>
-          <a class="xm-col__reset" href="{{ collection.url }}">Xoá bộ lọc</a>
-        </form>
+        <fieldset>
+          <legend>Hãng xe</legend>
+          <ul>
+            {%- for name in vendor_names -%}
+              {%- assign bc = collections[vendor_handles[forloop.index0]] -%}
+              <li><label><input type="checkbox" class="xm-brand" value="{{ name | escape }}" checked><span>{{ name }}</span> <em>({{ bc.products_count }})</em></label></li>
+            {%- endfor -%}
+          </ul>
+        </fieldset>
+        <fieldset>
+          <legend>Giá xe</legend>
+          <div class="xm-col__range" role="group" aria-label="Khoảng giá">
+            <div class="xm-col__rail"></div>
+            <div class="xm-col__fill" id="xm-fill"></div>
+            <input type="range" id="xm-lo" min="0" max="1" step="100000" value="0" aria-label="Giá thấp nhất">
+            <input type="range" id="xm-hi" min="0" max="1" step="100000" value="1" aria-label="Giá cao nhất">
+          </div>
+          <p class="xm-col__rtext"><span id="xm-lo-t">0₫</span> — <span id="xm-hi-t"></span></p>
+        </fieldset>
+        <button type="button" class="xm-col__clear" id="xm-clear" disabled>Xoá bộ lọc</button>
       </aside>
 
       <section aria-label="Danh sách xe">
         <div class="xm-col__head">
           <div>
             <h1>{% if collection.handle == 'all' %}Bảng giá xe máy{% else %}{{ collection.title }}{% endif %}</h1>
-            <p>{% if collection.products_count > 0 %}Hiển thị {{ collection.products.size }} trên {{ collection.products_count }} xe{% else %}Không có xe nào{% endif %}</p>
+            <p id="xm-count">Hiển thị {{ collection.products.size }} trên {{ collection.products_count }} xe</p>
           </div>
           <label class="xm-col__sort">Sắp xếp:
             <select id="xm-col-sort">
-              {%- assign opts = 'manual|price-ascending|price-descending|title-ascending' | split: '|' -%}
-              {%- assign names = 'Mặc định|Giá thấp đến cao|Giá cao đến thấp|Tên A đến Z' | split: '|' -%}
-              {%- for o in opts -%}
-                {%- if o == "title-ascending" and collection.default_sort_by == "title-ascending" -%}{%- continue -%}{%- endif -%}
-                {%- assign ov = o -%}
-                {%- if o == 'manual' -%}{%- assign ov = collection.default_sort_by -%}{%- endif -%}
-                <option value="{{ ov }}"{% if cur_sort == ov %} selected{% endif %}>{{ names[forloop.index0] }}</option>
-              {%- endfor -%}
+              <option value="default">Mặc định</option>
+              <option value="asc">Giá thấp đến cao</option>
+              <option value="desc">Giá cao đến thấp</option>
+              <option value="name">Tên A đến Z</option>
             </select>
           </label>
         </div>
-
-        {%- if collection.products.size == 0 -%}
-          <div class="xm-col__empty"><p>Không có xe phù hợp với bộ lọc hiện tại.</p><a href="{{ collection.url }}">Xoá bộ lọc</a></div>
-        {%- else -%}
-          <ul class="xm-col__list">
-            {%- for p in collection.products -%}
-              <li class="xm-col__card">
-                <h2><a href="{{ p.url }}">{{ p.title }}</a></h2>
-                <p class="xm-col__meta">{{ p.vendor }}{% if p.type != blank %} · {{ p.type }}{% endif %}</p>
-                <p class="xm-col__pr"><small>Giá </small><strong>{% if p.price_min == 0 %}Liên hệ{% else %}{{ p.price_min | money }}{% if p.price_max != p.price_min %} – {{ p.price_max | money }}{% endif %}{% endif %}</strong></p>
-                <a class="xm-col__img" href="{{ p.url }}" tabindex="-1" aria-hidden="true">
-                  {%- if p.featured_image -%}<img src="{{ p.featured_image | image_url: width: 640 }}" alt="{{ p.title | escape }}" loading="lazy" width="640" height="480">{%- endif -%}
-                </a>
-                <a class="xm-col__btn" href="{{ p.url }}">Xem chi tiết</a>
-              </li>
-            {%- endfor -%}
-          </ul>
-        {%- endif -%}
-
-        {%- if paginate.pages > 1 -%}
-          {%- assign cp = paginate.current_page | append: '' -%}
-          <nav class="xm-col__pg" aria-label="Phân trang">
-            {%- if paginate.previous -%}<a href="{{ paginate.previous.url }}" aria-label="Trang trước">‹</a>{%- else -%}<span class="is-dis">‹</span>{%- endif -%}
-            {%- for part in paginate.parts -%}
-              {%- if part.is_link -%}<a href="{{ part.url }}">{{ part.title }}</a>
-              {%- elsif part.title == cp -%}<span class="is-cur" aria-current="page">{{ part.title }}</span>
-              {%- else -%}<span class="is-dis">{{ part.title }}</span>{%- endif -%}
-            {%- endfor -%}
-            {%- if paginate.next -%}<a href="{{ paginate.next.url }}" aria-label="Trang sau">›</a>{%- else -%}<span class="is-dis">›</span>{%- endif -%}
-          </nav>
-        {%- endif -%}
+        <ul class="xm-col__list" id="xm-list">
+          {%- for p in collection.products limit: 12 -%}
+            <li class="xm-col__card">
+              <h2><a href="{{ p.url }}">{{ p.title }}</a></h2>
+              <p class="xm-col__meta">{{ p.vendor }}{% if p.type != blank %} · {{ p.type }}{% endif %}</p>
+              <p class="xm-col__pr"><small>Giá </small><strong>{% if p.price_min == 0 %}Liên hệ{% else %}{{ p.price_min | money }}{% if p.price_max != p.price_min %} – {{ p.price_max | money }}{% endif %}{% endif %}</strong></p>
+              <a class="xm-col__img" href="{{ p.url }}" tabindex="-1" aria-hidden="true">{%- if p.featured_image -%}<img src="{{ p.featured_image | image_url: width: 640 }}" alt="{{ p.title | escape }}" loading="lazy" width="640" height="480">{%- endif -%}</a>
+              <a class="xm-col__btn" href="{{ p.url }}">Xem chi tiết</a>
+            </li>
+          {%- endfor -%}
+        </ul>
+        <nav class="xm-col__pg" id="xm-pg" aria-label="Phân trang"></nav>
       </section>
     </div>
   </div>
-  <script>
-    (function () {
-      var form = document.getElementById('xm-col-form');
-      var sel = document.getElementById('xm-col-sort');
-      if (!form || !sel) return;
-      sel.addEventListener('change', function () {
-        form.querySelector('input[name="sort_by"]').value = sel.value;
-        form.submit();
-      });
-    })();
-  </script>
 </div>
-{%- endpaginate -%}
+<script type="application/json" id="xm-data">[
+{%- assign first = true -%}
+{%- for h in vendor_handles -%}
+  {%- for p in collections[h].products -%}
+    {%- unless first -%},{%- endunless -%}{%- assign first = false -%}
+    {"handle":{{ p.handle | json }},"title":{{ p.title | json }},"vendor":{{ p.vendor | json }},"product_type":{{ p.type | json }},"images":[{"src":{{ p.featured_image | image_url: width: 640 | json }}}],"variants":[{"price":"{{ p.price_min | divided_by: 100 }}"},{"price":"{{ p.price_max | divided_by: 100 }}"}]}
+  {%- endfor -%}
+{%- endfor -%}
+]</script>
+<script>
+(function () {
+  var root = document.getElementById('xm-col'); if (!root) return;
+  var PAGE = 12, STEP = 100000;
+  var $ = function (id) { return document.getElementById(id); };
+  var list = $('xm-list'), pg = $('xm-pg'), cnt = $('xm-count'), lo = $('xm-lo'), hi = $('xm-hi'), fill = $('xm-fill');
+  var boxes = Array.prototype.slice.call(root.querySelectorAll('.xm-brand'));
+  var clear = $('xm-clear'), sortEl = $('xm-col-sort');
+  var fmt = function (n) { return n.toLocaleString('vi-VN') + '₫'; };
+  var items = [], MIN = 0, MAX = 0, page = 1;
+  var init = root.getAttribute('data-init-vendor');
+  if (init) boxes.forEach(function (b) { b.checked = b.value === init; });
 
-
+  function prices(p) {
+    var v = (p.variants || []).map(function (x) { return parseFloat(x.price) || 0; });
+    return { min: v.length ? Math.min.apply(null, v) : 0, max: v.length ? Math.max.apply(null, v) : 0 };
+  }
+  function state() {
+    var all = boxes.every(function (b) { return b.checked; });
+    return { all: all, groups: boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; }), lo: +lo.value, hi: +hi.value };
+  }
+  function paint() {
+    var s = state(), r = (MAX - MIN) || 1;
+    fill.style.left = ((s.lo - MIN) / r * 100) + '%';
+    fill.style.right = (100 - (s.hi - MIN) / r * 100) + '%';
+    $('xm-lo-t').textContent = fmt(s.lo); $('xm-hi-t').textContent = fmt(s.hi);
+    clear.disabled = !(!s.all || s.lo !== MIN || s.hi !== MAX || sortEl.value !== 'default');
+  }
+  function card(p) {
+    var li = document.createElement('li'); li.className = 'xm-col__card';
+    var url = '/products/' + p.handle;
+    var h2 = document.createElement('h2'), a = document.createElement('a'); a.href = url; a.textContent = p.title; h2.appendChild(a); li.appendChild(h2);
+    var m = document.createElement('p'); m.className = 'xm-col__meta'; m.textContent = p.vendor + (p.product_type ? ' · ' + p.product_type : ''); li.appendChild(m);
+    var pr = document.createElement('p'); pr.className = 'xm-col__pr';
+    var sm = document.createElement('small'); sm.textContent = 'Giá '; var st = document.createElement('strong');
+    st.textContent = p._p.min === 0 ? 'Liên hệ' : fmt(p._p.min) + (p._p.max !== p._p.min ? ' – ' + fmt(p._p.max) : '');
+    pr.appendChild(sm); pr.appendChild(st); li.appendChild(pr);
+    var ia = document.createElement('a'); ia.className = 'xm-col__img'; ia.href = url; ia.tabIndex = -1; ia.setAttribute('aria-hidden', 'true');
+    var src = p.images && p.images[0] && p.images[0].src;
+    if (src) { var im = document.createElement('img'); im.src = src; im.alt = p.title; im.loading = 'lazy'; im.width = 640; im.height = 480; ia.appendChild(im); }
+    li.appendChild(ia);
+    var b = document.createElement('a'); b.className = 'xm-col__btn'; b.href = url; b.textContent = 'Xem chi tiết'; li.appendChild(b);
+    return li;
+  }
+  function pager(cur, pages) {
+    pg.textContent = '';
+    if (pages <= 1) return;
+    function add(label, p, cls, aria) {
+      var e = document.createElement(p ? 'a' : 'span'); e.textContent = label; if (cls) e.className = cls; if (aria) e.setAttribute('aria-label', aria);
+      if (p) { e.href = '#'; e.addEventListener('click', function (ev) { ev.preventDefault(); page = p; render(true); }); }
+      pg.appendChild(e);
+    }
+    add('‹', cur > 1 ? cur - 1 : 0, cur > 1 ? '' : 'is-dis', 'Trang trước');
+    var set = {}; [1, pages, cur - 1, cur, cur + 1].forEach(function (n) { if (n >= 1 && n <= pages) set[n] = 1; });
+    var nums = Object.keys(set).map(Number).sort(function (a, b) { return a - b; }), prev = 0;
+    nums.forEach(function (n) { if (n - prev > 1) add('…', 0, 'is-dis'); add(String(n), n === cur ? 0 : n, n === cur ? 'is-cur' : ''); prev = n; });
+    add('›', cur < pages ? cur + 1 : 0, cur < pages ? '' : 'is-dis', 'Trang sau');
+  }
+  function render(scroll) {
+    var s = state(), arr = items.filter(function (p) { return s.groups.indexOf(p.vendor) > -1 && p._p.min >= s.lo && p._p.min <= s.hi; });
+    if (sortEl.value === 'asc') arr.sort(function (a, b) { return a._p.min - b._p.min; });
+    if (sortEl.value === 'desc') arr.sort(function (a, b) { return b._p.min - a._p.min; });
+    if (sortEl.value === 'name' || sortEl.value === 'default') arr.sort(function (a, b) { return a.title.localeCompare(b.title, 'vi'); });
+    var pages = Math.max(1, Math.ceil(arr.length / PAGE)); if (page > pages) page = pages;
+    var shown = arr.slice((page - 1) * PAGE, page * PAGE);
+    list.textContent = '';
+    if (!shown.length) {
+      var li = document.createElement('li'); li.className = 'xm-col__empty'; li.textContent = 'Không có xe phù hợp với bộ lọc hiện tại.'; list.appendChild(li);
+    } else shown.forEach(function (p) { list.appendChild(card(p)); });
+    cnt.textContent = arr.length ? 'Hiển thị ' + shown.length + ' trên ' + arr.length + ' xe' : 'Không có xe nào';
+    pager(page, pages); paint();
+    if (scroll) root.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function onRange(ev) {
+    var a = +lo.value, b = +hi.value;
+    if (a > b) { if (ev && ev.target === lo) lo.value = b; else hi.value = a; }
+    page = 1; render();
+  }
+  (function (d) {
+    items = (d.products || []).map(function (p) { p._p = prices(p); return p; });
+    var all = items.map(function (p) { return p._p.min; }).concat(items.map(function (p) { return p._p.max; }));
+    MIN = all.length ? Math.floor(Math.min.apply(null, all) / STEP) * STEP : 0;
+    MAX = Math.max(all.length ? Math.ceil(Math.max.apply(null, all) / STEP) * STEP : 0, MIN + STEP);
+    [lo, hi].forEach(function (e) { e.min = MIN; e.max = MAX; e.step = STEP; });
+    lo.value = MIN; hi.value = MAX;
+    boxes.forEach(function (b) { b.addEventListener('change', function () { page = 1; render(); }); });
+    lo.addEventListener('input', onRange); hi.addEventListener('input', onRange);
+    sortEl.addEventListener('change', function () { page = 1; render(); });
+    clear.addEventListener('click', function () { boxes.forEach(function (b) { b.checked = true; }); lo.value = MIN; hi.value = MAX; sortEl.value = 'default'; page = 1; render(); });
+    render();
+  })({ products: JSON.parse($('xm-data').textContent) });
+})();
+</script>
 {% schema %}
 { "name": "Bảng giá xe máy", "settings": [] }
 {% endschema %}
