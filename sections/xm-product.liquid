@@ -1,0 +1,260 @@
+{%- comment -%} Trang chi tiết xe: chuyển từ ProductDetail.tsx của xemayhungphat.vn {%- endcomment -%}
+{%- assign hot1 = section.settings.hotline_1 | strip -%}
+{%- assign hot2 = section.settings.hotline_2 | strip -%}
+{%- assign coll = collections[product.vendor | handleize] -%}
+{%- assign min_p = product.price_min -%}
+{%- assign max_p = product.price_max -%}
+{%- capture price_all -%}
+  {%- if max_p == 0 -%}Liên hệ{%- elsif min_p == max_p -%}{{ min_p | money }}{%- elsif min_p == 0 -%}Liên hệ{%- else -%}{{ min_p | money }} – {{ max_p | money }}{%- endif -%}
+{%- endcapture -%}
+
+<div class="xm xm-pd" id="xm-pd-{{ section.id }}">
+  <div class="xm-wrap">
+    <nav class="xm-pd__crumb" aria-label="Đường dẫn">
+      <a href="{{ routes.root_url }}">Trang chủ</a><span>›</span>
+      {%- if coll.url != blank -%}<a href="{{ coll.url }}">{{ product.vendor }}</a><span>›</span>{%- endif -%}
+      <b>{{ product.title }}</b>
+    </nav>
+
+    <div class="xm-pd__top">
+      <div class="xm-pd__gal">
+        {%- assign first = product.featured_media -%}
+        <div class="xm-pd__main">
+          {%- if first != blank -%}
+            <img data-main src="{{ first | image_url: width: 1400 }}" alt="{{ product.title | escape }} - ảnh 1" fetchpriority="high">
+          {%- endif -%}
+        </div>
+        {%- if product.media.size > 1 -%}
+          <div class="xm-pd__thumbs" role="tablist" aria-label="Ảnh xe">
+            {%- for m in product.media -%}
+              <button type="button" role="tab" data-th data-full="{{ m | image_url: width: 1400 }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="Ảnh {{ forloop.index }}">
+                <img src="{{ m | image_url: width: 192 }}" alt="{{ product.title | escape }} - ảnh {{ forloop.index }}" loading="lazy">
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="xm-pd__info">
+        <p class="xm-pd__brand">{{ product.vendor }}{% if product.type != blank %} · {{ product.type }}{% endif %}</p>
+        <h1 class="xm-pd__title">{{ product.title }}</h1>
+        {%- assign sku = product.selected_or_first_available_variant.sku -%}
+        {%- if sku != blank -%}<p class="xm-pd__code">Mã: {{ sku }}</p>{%- endif -%}
+        <p class="xm-pd__price" data-price>{{ price_all | strip }}</p>
+        <p class="xm-pd__note">Giá tham khảo, vui lòng liên hệ để nhận báo giá chính xác.</p>
+
+        {%- for o in product.options_with_values -%}
+          {%- assign is_color = false -%}
+          {%- if o.name contains 'Màu' -%}{%- assign is_color = true -%}{%- endif -%}
+          <div class="xm-pd__opt" data-opt>
+            <p class="xm-pd__optname">{{ o.name }}: <span data-chosen>Chọn</span></p>
+            <div class="xm-pd__vals{% if is_color %} is-color{% endif %}" role="radiogroup" aria-label="Chọn {{ o.name | downcase }}">
+              {%- for val in o.values -%}
+                <button type="button" role="radio" aria-checked="false" data-v="{{ val | escape }}" title="{{ val | escape }}">{{ val }}</button>
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endfor -%}
+
+        <ul class="xm-pd__benefits">
+          <li>Hỗ trợ làm giấy tờ, đăng ký xe</li>
+          <li>Bảo hành theo chính sách nhà sản xuất</li>
+          <li>Hỗ trợ trả góp, thủ tục gọn</li>
+          <li>Giá niêm yết gồm VAT, chưa gồm phí trước bạ và biển số</li>
+        </ul>
+
+        <div class="xm-pd__cta">
+          {%- if hot1 != blank -%}<a class="xm-pd__call" href="tel:{{ hot1 | remove: ' ' | remove: '.' }}">&#9990; Gọi {{ hot1 }}</a>{%- endif -%}
+          {%- if hot2 != blank -%}<a class="xm-pd__call" href="tel:{{ hot2 | remove: ' ' | remove: '.' }}">&#9990; Gọi {{ hot2 }}</a>{%- endif -%}
+          {%- if section.settings.facebook != blank -%}<a class="xm-pd__fb" href="{{ section.settings.facebook }}" target="_blank" rel="noopener noreferrer">&#128172; Nhắn tin Facebook</a>{%- endif -%}
+        </div>
+      </div>
+    </div>
+
+    {%- if product.description != blank -%}
+      <section class="xm-pd__tabs" aria-label="Chi tiết sản phẩm">
+        <div class="xm-pd__tabbar" role="tablist"><button type="button" role="tab" aria-selected="true">Thông tin sản phẩm</button></div>
+        <div class="xm-pd__panel">
+          <div class="xm-pd__box" data-box>
+            <div class="xm-pd__prose">{{ product.description | replace: 'src="/uploads/', 'src="https://xemayhungphat.vn/uploads/' }}</div>
+            <div class="xm-pd__fade" data-fade></div>
+          </div>
+          <button type="button" class="xm-pd__more" data-more hidden aria-expanded="false">Xem thêm ▾</button>
+        </div>
+      </section>
+    {%- endif -%}
+
+    {%- if coll.url != blank -%}
+      <section class="xm-pd__rel" aria-label="Xe tham khảo thêm">
+        <h2>Xe {{ product.vendor }} khác</h2>
+        <div class="xm-pd__grid">
+          {%- assign shown = 0 -%}
+          {%- for p in coll.products -%}
+            {%- if p.id != product.id and shown < 5 -%}
+              {%- assign shown = shown | plus: 1 -%}
+              <a href="{{ p.url }}" class="xm-pd__card">
+                <div class="xm-pd__cardimg">{%- if p.featured_media -%}<img src="{{ p.featured_media | image_url: width: 440 }}" alt="{{ p.title | escape }}" loading="lazy">{%- endif -%}</div>
+                <p class="xm-pd__cardname">{{ p.title }}</p>
+                <p class="xm-pd__cardprice">{%- if p.price_min == 0 -%}Liên hệ{%- else -%}{{ p.price_min | money }}{%- endif -%}</p>
+              </a>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </section>
+    {%- endif -%}
+  </div>
+
+  <script type="application/json" data-variants>[{% for v in product.variants %}{"o":{{ v.options | json }},"p":{% if v.price == 0 %}"Liên hệ"{% else %}{{ v.price | money | json }}{% endif %}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
+  <script>
+    (function () {
+      var root = document.getElementById('xm-pd-{{ section.id }}');
+      if (!root) return;
+      var vs = JSON.parse(root.querySelector('[data-variants]').textContent);
+      var price = root.querySelector('[data-price]');
+      var all = price.textContent;
+      var groups = [].slice.call(root.querySelectorAll('[data-opt]'));
+      var sel = null;
+      function paint() {
+        groups.forEach(function (g, i) {
+          g.querySelector('[data-chosen]').textContent = sel ? sel.o[i] : 'Chọn';
+          [].forEach.call(g.querySelectorAll('button'), function (b) {
+            b.setAttribute('aria-checked', sel && b.dataset.v === sel.o[i] ? 'true' : 'false');
+          });
+        });
+        price.textContent = sel ? sel.p : all;
+      }
+      groups.forEach(function (g, i) {
+        g.addEventListener('click', function (e) {
+          var b = e.target.closest('button');
+          if (!b) return;
+          var v = b.dataset.v, best = null, bs = -1;
+          vs.forEach(function (x) {
+            if (x.o[i] !== v) return;
+            var s = 0;
+            if (sel) x.o.forEach(function (y, k) { if (k !== i && y === sel.o[k]) s++; });
+            if (s > bs) { bs = s; best = x; }
+          });
+          if (best) { sel = best; paint(); }
+        });
+      });
+      var main = root.querySelector('[data-main]');
+      var th = [].slice.call(root.querySelectorAll('[data-th]'));
+      th.forEach(function (t, k) {
+        t.addEventListener('click', function () {
+          th.forEach(function (o) { o.setAttribute('aria-selected', 'false'); });
+          t.setAttribute('aria-selected', 'true');
+          if (main) { main.src = t.dataset.full; main.alt = '{{ product.title | escape }} - ảnh ' + (k + 1); }
+        });
+      });
+      var box = root.querySelector('[data-box]');
+      var btn = root.querySelector('[data-more]');
+      var fade = root.querySelector('[data-fade]');
+      if (box && btn) {
+        var open = false;
+        var check = function () {
+          var tall = box.scrollHeight > 484;
+          btn.hidden = !tall;
+          if (!tall) { box.style.maxHeight = 'none'; if (fade) fade.hidden = true; }
+          else if (open) box.style.maxHeight = box.scrollHeight + 'px';
+        };
+        btn.addEventListener('click', function () {
+          open = !open;
+          box.style.maxHeight = open ? box.scrollHeight + 'px' : '480px';
+          if (fade) fade.hidden = open;
+          btn.setAttribute('aria-expanded', open);
+          btn.textContent = open ? 'Thu gọn ▴' : 'Xem thêm ▾';
+        });
+        if (window.ResizeObserver) new ResizeObserver(check).observe(box.firstElementChild);
+        check();
+      }
+    })();
+  </script>
+</div>
+
+{% stylesheet %}
+.xm-pd { background:#f5f5f5; padding-bottom:48px; }
+.xm-pd__crumb { display:flex; flex-wrap:wrap; align-items:center; gap:4px; padding:16px 0; font-size:12px; color:#737373; }
+.xm-pd__crumb a:hover { color:var(--xm-red); }
+.xm-pd__crumb b { color:#262626; font-weight:600; }
+.xm-pd__top { display:grid; gap:32px; background:#fff; padding:16px; }
+.xm-pd__gal,.xm-pd__info { min-width:0; }
+.xm-pd__main { position:relative; aspect-ratio:7/4; background:#fff; overflow:hidden; }
+.xm-pd__main img { width:100%; height:100%; object-fit:contain; }
+.xm-pd__thumbs { display:flex; gap:12px; margin-top:12px; overflow-x:auto; padding:2px 0; scrollbar-width:none; }
+.xm-pd__thumbs::-webkit-scrollbar { display:none; }
+.xm-pd__thumbs button { flex:none; width:96px; height:64px; border:2px solid #e5e5e5; background:#fff; padding:0; cursor:pointer; opacity:.7; }
+.xm-pd__thumbs button[aria-selected="true"] { border-color:var(--xm-red); opacity:1; }
+.xm-pd__thumbs img { width:100%; height:100%; object-fit:contain; }
+.xm-pd__brand { margin:0; font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:#737373; }
+.xm-pd__title { margin:4px 0 0; font-size:24px; font-weight:600; text-transform:uppercase; line-height:1.25; }
+.xm-pd__code { margin:4px 0 0; font-size:12px; color:#737373; }
+.xm-pd__price { margin:12px 0 0; font-size:30px; font-weight:700; color:var(--xm-red); }
+.xm-pd__note { margin:0; font-size:12px; color:#737373; }
+.xm-pd__opt { margin-top:20px; }
+.xm-pd__optname { margin:0; font-size:14px; font-weight:600; text-transform:uppercase; }
+.xm-pd__optname span { font-weight:400; }
+.xm-pd__vals { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.xm-pd__vals button { border:1px solid #d4d4d4; background:#fff; padding:6px 12px; font:inherit; font-size:14px; color:#404040; cursor:pointer; }
+.xm-pd__vals button:hover { border-color:#000; }
+.xm-pd__vals button[aria-checked="true"] { border-color:#000; font-weight:600; color:#000; }
+.xm-pd__vals.is-color { gap:12px; }
+.xm-pd__vals.is-color button { width:44px; height:44px; border-radius:50%; border:2px solid #d4d4d4; padding:2px; font-size:9px; line-height:1.1; overflow:hidden; display:grid; place-items:center; }
+.xm-pd__vals.is-color button[aria-checked="true"] { border-color:var(--xm-red); box-shadow:0 0 0 2px rgba(222,0,0,.3); font-weight:400; }
+.xm-pd__benefits { list-style:none; margin:20px 0 0; padding:0; display:grid; gap:8px; font-size:14px; }
+.xm-pd__benefits li { display:flex; gap:8px; }
+.xm-pd__benefits li::before { content:"✓"; color:#16a34a; font-weight:700; }
+.xm-pd__cta { display:grid; gap:12px; margin-top:24px; }
+.xm-pd__call,.xm-pd__fb { display:flex; align-items:center; justify-content:center; gap:8px; padding:12px 16px; font-size:14px; font-weight:700; color:#fff !important; }
+.xm-pd__call { background:var(--xm-red); }
+.xm-pd__call:hover { background:#b80000; }
+.xm-pd__fb { background:#0a7cff; }
+.xm-pd__fb:hover { background:#0866d4; }
+.xm-pd__tabs { margin-top:24px; background:#fff; }
+.xm-pd__tabbar { display:flex; background:var(--xm-dark); color:#fff; font-size:14px; font-weight:600; text-transform:uppercase; }
+.xm-pd__tabbar button { border:0; border-bottom:4px solid var(--xm-red); background:none; color:#fff; padding:16px 24px; font:inherit; text-transform:uppercase; }
+.xm-pd__panel { padding:20px; }
+.xm-pd__box { position:relative; overflow:hidden; max-height:480px; transition:max-height .5s; }
+.xm-pd__fade { pointer-events:none; position:absolute; inset:auto 0 0 0; height:96px; background:linear-gradient(to top,#fff,transparent); }
+.xm-pd__more { display:block; margin:12px auto 0; border:0; background:none; font:inherit; font-size:14px; font-weight:600; color:var(--xm-red); cursor:pointer; }
+.xm-pd__more:hover { text-decoration:underline; }
+.xm-pd__prose { font-size:16px; line-height:1.7; color:#262626; }
+.xm-pd__prose h2 { font-size:24px; font-weight:700; margin:0 0 12px; }
+.xm-pd__prose h3 { font-size:20px; font-weight:700; margin:28px 0 8px; padding-left:12px; border-left:4px solid var(--xm-red); }
+.xm-pd__prose h4 { font-size:16px; font-weight:700; margin:20px 0 6px; }
+.xm-pd__prose p { margin:0 0 12px; }
+.xm-pd__prose img { display:block; max-width:100%; height:auto; margin:12px auto; }
+.xm-pd__prose .photo-grid { display:grid; gap:12px; margin:12px 0; }
+.xm-pd__prose .photo-grid img { margin:0; width:100%; }
+.xm-pd__prose .photo-grid.g2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.xm-pd__prose .photo-grid.g3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.xm-pd__prose small { color:#737373; font-size:12px; }
+.xm-pd__rel { margin-top:24px; background:#fff; padding:20px; }
+.xm-pd__rel h2 { margin:0 0 20px; font-size:18px; font-weight:600; text-transform:uppercase; }
+.xm-pd__grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.xm-pd__card { display:block; text-align:center; }
+.xm-pd__cardimg { aspect-ratio:4/3; overflow:hidden; background:#fff; }
+.xm-pd__cardimg img { width:100%; height:100%; object-fit:contain; transition:transform .5s; }
+.xm-pd__card:hover img { transform:scale(1.05); }
+.xm-pd__cardname { margin:8px 0 0; font-size:14px; font-weight:600; text-transform:uppercase; }
+.xm-pd__cardprice { margin:0; font-size:12px; color:#737373; }
+@media (min-width:768px) {
+  .xm-pd__top { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); padding:24px; }
+  .xm-pd__title { font-size:30px; }
+  .xm-pd__cta { grid-template-columns:1fr 1fr; }
+  .xm-pd__fb { grid-column:1/-1; }
+  .xm-pd__panel,.xm-pd__rel { padding:32px; }
+  .xm-pd__grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media (min-width:1024px) { .xm-pd__grid { grid-template-columns:repeat(5,minmax(0,1fr)); } }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Xe máy: chi tiết xe",
+  "settings": [
+    { "type": "text", "id": "hotline_1", "label": "Hotline 1", "default": "0789619698" },
+    { "type": "text", "id": "hotline_2", "label": "Hotline 2", "default": "0931320205" },
+    { "type": "url", "id": "facebook", "label": "Facebook" }
+  ]
+}
+{% endschema %}
