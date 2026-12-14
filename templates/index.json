@@ -62,23 +62,23 @@
     },
     "brand_0": {
       "type": "xm-brand",
-      "settings": {}
+      "settings": { "collection": "yamaha" }
     },
     "brand_1": {
       "type": "xm-brand",
-      "settings": {}
+      "settings": { "collection": "honda" }
     },
     "brand_2": {
       "type": "xm-brand",
-      "settings": {}
+      "settings": { "collection": "xe-nhap-khau" }
     },
     "brand_3": {
       "type": "xm-brand",
-      "settings": {}
+      "settings": { "collection": "sym" }
     },
     "brand_4": {
       "type": "xm-brand",
-      "settings": {}
+      "settings": { "collection": "vinfast" }
     },
     "services": {
       "type": "xm-services",
