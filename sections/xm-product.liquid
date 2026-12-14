@@ -39,7 +39,7 @@
       <div class="xm-pd__info">
         <p class="xm-pd__brand">{{ product.vendor }}{% if product.type != blank %} · {{ product.type }}{% endif %}</p>
         <h1 class="xm-pd__title">{{ product.title }}</h1>
-        {%- assign sku = product.selected_or_first_available_variant.sku -%}
+        {%- assign sku = product.selected_or_first_available_variant.sku | split: '-' | first -%}
         {%- if sku != blank -%}<p class="xm-pd__code">Mã: {{ sku }}</p>{%- endif -%}
         <p class="xm-pd__price" data-price>{{ price_all | strip }}</p>
         <p class="xm-pd__note">Giá tham khảo, vui lòng liên hệ để nhận báo giá chính xác.</p>
