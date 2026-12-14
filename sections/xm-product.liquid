@@ -75,6 +75,7 @@
           {%- if hot2 != blank -%}<a class="xm-pd__call" href="tel:{{ hot2 | remove: ' ' | remove: '.' }}">&#9990; Gọi {{ hot2 }}</a>{%- endif -%}
           {%- if section.settings.facebook != blank -%}<a class="xm-pd__fb" href="{{ section.settings.facebook }}" target="_blank" rel="noopener noreferrer">&#128172; Nhắn tin Facebook</a>{%- endif -%}
         </div>
+        {%- for block in section.blocks -%}{%- if block.type == "@app" -%}{% render block %}{%- endif -%}{%- endfor -%}
       </div>
     </div>
 
@@ -322,6 +323,7 @@
     { "type": "text", "id": "hotline_1", "label": "Hotline 1", "default": "0789619698" },
     { "type": "text", "id": "hotline_2", "label": "Hotline 2", "default": "0931320205" },
     { "type": "url", "id": "facebook", "label": "Facebook" }
-  ]
+  ],
+  "blocks": [{ "type": "@app" }]
 }
 {% endschema %}
