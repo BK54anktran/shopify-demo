@@ -1,0 +1,54 @@
+{{ 'xemay.css' | asset_url | stylesheet_tag }}
+<style>
+  #xmf-{{ section.id }} { background:var(--xm-dark); color:#fff; }
+  #xmf-{{ section.id }} .xmf-grid { display:grid; gap:32px 16px; padding-block:48px; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #xmf-{{ section.id }} .xmf-n { font-size:clamp(44px,8vw,112px); font-weight:800; line-height:.9; letter-spacing:-.03em; margin:0; font-variant-numeric:tabular-nums; }
+  #xmf-{{ section.id }} .xmf-l { margin:12px 0 0; font-size:16px; color:#e5e5e5; }
+  #xmf-{{ section.id }} .xmf-call { grid-column:1/-1; }
+  #xmf-{{ section.id }} .xmf-call p { margin:0; font-size:18px; color:#e5e5e5; }
+  #xmf-{{ section.id }} .xmf-call a { display:inline-block; margin-top:12px; background:var(--xm-red); color:#fff; padding:16px 28px; font-size:20px; font-weight:700; transition:all .2s; }
+  #xmf-{{ section.id }} .xmf-call a:hover { background:#fff; color:var(--xm-red); }
+  @media (min-width:1024px) { #xmf-{{ section.id }} .xmf-grid { padding-block:80px; gap:32px; grid-template-columns:repeat({{ section.blocks.size | at_least: 1 }},minmax(0,1fr)) 1.4fr; } #xmf-{{ section.id }} .xmf-call { grid-column:auto; } #xmf-{{ section.id }} .xmf-l { font-size:18px; } }
+</style>
+<section id="xmf-{{ section.id }}" class="xm" aria-label="Vài con số">
+  <div class="xm-wrap xmf-grid">
+    {%- for block in section.blocks -%}
+      <div class="xm-rv" style="transition-delay:{{ forloop.index0 | times: 90 }}ms" {{ block.shopify_attributes }}>
+        {%- assign v = block.settings.value -%}
+        {%- if block.settings.auto == 'products' -%}{%- assign v = collections.all.products_count -%}{%- endif -%}
+        <p class="xmf-n">{{ v }}</p>
+        <p class="xmf-l">{{ block.settings.label }}</p>
+      </div>
+    {%- endfor -%}
+    {%- assign hot = section.settings.hotline | strip -%}
+    {%- if hot != blank -%}
+      <div class="xmf-call xm-rv">
+        {%- if section.settings.call_text != blank -%}<p>{{ section.settings.call_text }}</p>{%- endif -%}
+        <a href="tel:{{ hot | remove: ' ' | remove: '.' }}">{{ hot }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Con số nổi bật",
+  "settings": [
+    { "type": "text", "id": "call_text", "label": "Câu kêu gọi", "default": "Gọi để giữ xe và nhận báo giá" },
+    { "type": "text", "id": "hotline", "label": "Số điện thoại (nút đỏ)", "default": "0789619698" }
+  ],
+  "blocks": [
+    {
+      "type": "fact",
+      "name": "Con số",
+      "settings": [
+        { "type": "select", "id": "auto", "label": "Lấy số từ", "default": "manual",
+          "options": [ { "value": "manual", "label": "Tự nhập" }, { "value": "products", "label": "Tổng số sản phẩm" } ] },
+        { "type": "text", "id": "value", "label": "Số (khi tự nhập)", "default": "4" },
+        { "type": "text", "id": "label", "label": "Nhãn", "default": "cửa hàng" }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [{ "name": "Con số nổi bật", "blocks": [ { "type": "fact" }, { "type": "fact" }, { "type": "fact" } ] }]
+}
+{% endschema %}

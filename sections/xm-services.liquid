@@ -1,0 +1,42 @@
+{{ 'xemay.css' | asset_url | stylesheet_tag }}
+<style>
+  #xms-{{ section.id }} { padding-block:80px; }
+  #xms-{{ section.id }} .xms-grid { display:grid; gap:20px; }
+  #xms-{{ section.id }} .xms-pic { position:relative; aspect-ratio:16/10; overflow:hidden; background:#f5f5f5; }
+  #xms-{{ section.id }} .xms-pic img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s; }
+  #xms-{{ section.id }} a:hover img { transform:scale(1.05); }
+  #xms-{{ section.id }} .xms-name { margin:16px 0 0; display:flex; justify-content:space-between; font-size:20px; font-weight:700; text-transform:uppercase; }
+  #xms-{{ section.id }} .xms-name b { color:var(--xm-red); font-weight:400; transition:transform .3s; }
+  #xms-{{ section.id }} a:hover .xms-name b { transform:translateX(4px); }
+  @media (min-width:768px) { #xms-{{ section.id }} { padding-block:112px; } #xms-{{ section.id }} .xms-grid { grid-template-columns:1fr 1fr; } }
+</style>
+<section id="xms-{{ section.id }}" class="xm">
+  <div class="xm-wrap">
+    {%- if section.settings.heading != blank -%}<h2 class="xm-h2 xm-rv">{{ section.settings.heading }}</h2>{%- endif -%}
+    <div class="xms-grid">
+      {%- for block in section.blocks -%}
+        <div class="xm-rv" style="transition-delay:{{ forloop.index0 | times: 90 }}ms" {{ block.shopify_attributes }}>
+          <a href="{{ block.settings.link | default: '#' }}">
+            <div class="xms-pic">{%- if block.settings.image != blank -%}{{ block.settings.image | image_url: width: 1200 | image_tag: alt: block.settings.name, loading: 'lazy', widths: '600,900,1200' }}{%- endif -%}</div>
+            <p class="xms-name">{{ block.settings.name }}<b aria-hidden="true">&rarr;</b></p>
+          </a>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+{% schema %}
+{
+  "name": "Phụ tùng và dịch vụ",
+  "settings": [ { "type": "text", "id": "heading", "label": "Tiêu đề", "default": "Phụ tùng và dịch vụ" } ],
+  "blocks": [
+    { "type": "card", "name": "Thẻ dịch vụ", "settings": [
+      { "type": "image_picker", "id": "image", "label": "Ảnh" },
+      { "type": "text", "id": "name", "label": "Tên", "default": "Dịch vụ xe máy" },
+      { "type": "url", "id": "link", "label": "Liên kết" }
+    ] }
+  ],
+  "max_blocks": 6,
+  "presets": [{ "name": "Phụ tùng và dịch vụ", "blocks": [ { "type": "card" }, { "type": "card", "settings": { "name": "Dịch vụ tài chính" } } ] }]
+}
+{% endschema %}

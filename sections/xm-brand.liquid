@@ -1,0 +1,133 @@
+{{ 'xemay.css' | asset_url | stylesheet_tag }}
+{%- assign coll = section.settings.collection -%}
+<style>
+  #xmb-{{ section.id }} { padding-block:24px; scroll-margin-top:110px; }
+  #xmb-{{ section.id }} .xmb-stage { position:relative; background:#fff; }
+  #xmb-{{ section.id }} .xmb-bg { display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  #xmb-{{ section.id }} .xmb-bgm { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  #xmb-{{ section.id }} .xmb-fade-t, #xmb-{{ section.id }} .xmb-fade-b { display:none; position:absolute; left:0; right:0; height:48px; pointer-events:none; }
+  #xmb-{{ section.id }} .xmb-fade-t { top:0; background:linear-gradient(#fff,rgba(255,255,255,.6),transparent); }
+  #xmb-{{ section.id }} .xmb-fade-b { bottom:0; background:linear-gradient(to top,#fff,rgba(255,255,255,.6),transparent); }
+  #xmb-{{ section.id }} .xmb-photo { position:relative; height:260px; }
+  #xmb-{{ section.id }} .xmb-photo img.xmb-pic { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; padding:16px; opacity:0; transition:opacity .5s; }
+  #xmb-{{ section.id }} .xmb-photo img.xmb-pic.is-on { opacity:1; }
+  #xmb-{{ section.id }} .xmb-info { position:relative; padding:24px; background:#fff; display:flex; flex-direction:column; justify-content:center; }
+  #xmb-{{ section.id }} .xmb-name { font-size:clamp(26px,2.6vw,38px); font-weight:700; text-transform:uppercase; line-height:1.05; letter-spacing:-.01em; margin:0; }
+  #xmb-{{ section.id }} .xmb-price { margin:12px 0 0; font-size:18px; font-weight:500; color:var(--xm-red); }
+  #xmb-{{ section.id }} .xmb-info .xm-btn { margin-top:20px; width:100%; }
+  #xmb-{{ section.id }} .xmb-bar { display:flex; flex-direction:column; gap:16px; padding-block:32px; }
+  #xmb-{{ section.id }} .xmb-title { font-size:clamp(32px,3.6vw,50px); font-weight:800; text-transform:uppercase; line-height:1; letter-spacing:-.02em; margin:0; flex-shrink:0; }
+  #xmb-{{ section.id }} .xmb-title a:hover { color:var(--xm-red); }
+  #xmb-{{ section.id }} .xmb-title sup { font-size:16px; font-weight:500; color:var(--xm-red); margin-left:6px; }
+  #xmb-{{ section.id }} .xmb-rail { position:relative; flex:1; min-width:0; }
+  #xmb-{{ section.id }} .xmb-strip { display:flex; gap:16px; overflow-x:auto; scrollbar-width:none; padding:0 40px; scroll-behavior:smooth; }
+  #xmb-{{ section.id }} .xmb-strip::-webkit-scrollbar { display:none; }
+  #xmb-{{ section.id }} .xmb-th { flex:0 0 112px; border:0; border-bottom:2px solid transparent; background:0; padding:0 0 8px; text-align:center; font:inherit; font-size:13px; text-transform:uppercase; color:#404040; cursor:pointer; }
+  #xmb-{{ section.id }} .xmb-th:hover { color:#000; }
+  #xmb-{{ section.id }} .xmb-th.is-on { border-color:var(--xm-red); color:var(--xm-red); font-weight:700; }
+  #xmb-{{ section.id }} .xmb-th span.pic { display:block; height:64px; width:96px; margin:0 auto 4px; overflow:hidden; background:#f5f5f5; }
+  #xmb-{{ section.id }} .xmb-th img { width:100%; height:100%; object-fit:cover; display:block; }
+  #xmb-{{ section.id }} .xmb-th span.nm { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #xmb-{{ section.id }} .xmb-arrow { position:absolute; top:16px; z-index:2; width:36px; height:36px; border:0; background:#fff; font-size:26px; line-height:1; cursor:pointer; color:#171717; }
+  #xmb-{{ section.id }} .xmb-arrow:hover { color:var(--xm-red); }
+  #xmb-{{ section.id }} .xmb-prev { left:0; } #xmb-{{ section.id }} .xmb-next { right:0; }
+  @media (min-width:768px) {
+    #xmb-{{ section.id }} { padding-block:40px; }
+    #xmb-{{ section.id }} .xmb-stage { display:grid; height:620px; grid-template-columns:minmax(0,1fr) minmax(280px,38%); }
+    #xmb-{{ section.id }} .xmb-bg { display:block; } #xmb-{{ section.id }} .xmb-bgm { display:none; }
+    #xmb-{{ section.id }} .xmb-fade-t, #xmb-{{ section.id }} .xmb-fade-b { display:block; }
+    #xmb-{{ section.id }} .xmb-photo { height:auto; } #xmb-{{ section.id }} .xmb-photo img.xmb-pic { padding:40px; }
+    #xmb-{{ section.id }} .xmb-info { background:transparent; align-items:center; justify-content:flex-end; text-align:center; padding:0 48px 64px; }
+    #xmb-{{ section.id }} .xmb-info .xm-btn { width:auto; }
+    #xmb-{{ section.id }} .xmb-bar { flex-direction:row; align-items:center; gap:32px; padding-block:40px; }
+    #xmb-{{ section.id }} .xmb-title { width:19rem; }
+  }
+  @media (min-width:1024px) {
+    #xmb-{{ section.id }} .xmb-stage { display:block; }
+    #xmb-{{ section.id }} .xmb-photo { position:absolute; inset:0; } #xmb-{{ section.id }} .xmb-photo img.xmb-pic { padding:32px 24%; }
+    #xmb-{{ section.id }} .xmb-info { position:absolute; top:0; bottom:0; right:0; width:30%; }
+  }
+  {%- if section.settings.dark -%}@media (min-width:768px){ #xmb-{{ section.id }} .xmb-name, #xmb-{{ section.id }} .xmb-price { color:#fff; } }{%- endif -%}
+</style>
+{%- if coll != blank and coll.products_count > 0 -%}
+<section id="xmb-{{ section.id }}" class="xm" aria-label="{{ coll.title }}">
+  <div class="xm-rv">
+  <div class="xmb-stage">
+    {%- if section.settings.backdrop != blank -%}
+      {{ section.settings.backdrop | image_url: width: 2000 | image_tag: class: 'xmb-bg', alt: '', loading: 'lazy', widths: '1200,1600,2000' }}
+      <div class="xmb-fade-t"></div><div class="xmb-fade-b"></div>
+    {%- endif -%}
+    <div class="xmb-photo">
+      {%- if section.settings.backdrop_mobile != blank -%}{{ section.settings.backdrop_mobile | image_url: width: 900 | image_tag: class: 'xmb-bgm', alt: '', loading: 'lazy' }}{%- endif -%}
+      {%- for p in coll.products limit: 24 -%}
+        {%- assign load = 'lazy' -%}{%- if forloop.first -%}{%- assign load = 'eager' -%}{%- endif -%}
+        {%- if p.featured_image != blank -%}
+          {{ p.featured_image | image_url: width: 1200 | image_tag: class: 'xmb-pic', alt: p.title, loading: load, widths: '600,900,1200' }}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+    <div class="xmb-info">
+      <h3 class="xmb-name" data-name></h3>
+      <p class="xmb-price" data-price></p>
+      <a class="xm-btn" href="#" data-link>Xem chi tiết &rarr;</a>
+    </div>
+  </div>
+  </div>
+  <div class="xm-wrap xmb-bar">
+    <h2 class="xmb-title"><a href="{{ coll.url }}" aria-label="Xem tất cả {{ coll.title }}">{{ coll.title }}</a><sup>{{ coll.products_count }}</sup></h2>
+    <div class="xmb-rail">
+      <button type="button" class="xmb-arrow xmb-prev" aria-label="Xe trước">&#8249;</button>
+      <div class="xmb-strip" role="tablist" aria-label="{{ coll.title }}">
+        {%- for p in coll.products limit: 24 -%}
+          {%- if p.featured_image != blank -%}
+          <button type="button" class="xmb-th" role="tab" aria-label="{{ p.title | escape }}" data-i="{{ forloop.index0 }}"
+            data-name="{{ p.title | escape }}" data-url="{{ p.url }}"
+            data-price="{% if p.price_min > 0 %}{% if p.price_min != p.price_max %}Từ {% endif %}{{ p.price_min | money }}{% else %}Liên hệ{% endif %}">
+            <span class="pic">{{ p.featured_image | image_url: width: 240 | image_tag: alt: '', loading: 'lazy', widths: '240' }}</span>
+            <span class="nm">{{ p.title | remove: 'Xe ' }}</span>
+          </button>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+      <button type="button" class="xmb-arrow xmb-next" aria-label="Xe sau">&#8250;</button>
+    </div>
+  </div>
+</section>
+<script>
+  (function () {
+    var root = document.getElementById('xmb-{{ section.id }}');
+    if (!root) return;
+    var ths = root.querySelectorAll('.xmb-th'), pics = root.querySelectorAll('.xmb-pic'), n = ths.length;
+    if (!n) return;
+    var nm = root.querySelector('[data-name]'), pr = root.querySelector('[data-price]'), ln = root.querySelector('[data-link]'), strip = root.querySelector('.xmb-strip');
+    var cur = 0, paused = false, vis = false;
+    function sel(k, scroll) {
+      cur = (k + n) % n;
+      ths.forEach(function (t, j) { t.classList.toggle('is-on', j === cur); t.setAttribute('aria-selected', j === cur ? 'true' : 'false'); });
+      pics.forEach(function (p, j) { p.classList.toggle('is-on', j === cur); });
+      nm.textContent = ths[cur].dataset.name; pr.textContent = ths[cur].dataset.price; ln.href = ths[cur].dataset.url;
+      if (scroll !== false) strip.scrollTo({ left: ths[cur].offsetLeft - strip.clientWidth / 2 + ths[cur].offsetWidth / 2, behavior: 'smooth' });
+    }
+    ths.forEach(function (t, j) { t.addEventListener('click', function () { sel(j); }); });
+    root.querySelector('.xmb-prev').addEventListener('click', function () { sel(cur - 1); });
+    root.querySelector('.xmb-next').addEventListener('click', function () { sel(cur + 1); });
+    root.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') paused = true; });
+    root.addEventListener('pointerleave', function () { paused = false; });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; }, { threshold: .25 }).observe(root);
+    if (n > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(function () { if (!paused && vis) sel(cur + 1); }, 4500);
+    sel(0, false);
+  })();
+</script>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Hãng xe (trình chiếu)",
+  "settings": [
+    { "type": "collection", "id": "collection", "label": "Bộ sưu tập (mỗi hãng một bộ)" },
+    { "type": "image_picker", "id": "backdrop", "label": "Ảnh nền (máy tính)" },
+    { "type": "image_picker", "id": "backdrop_mobile", "label": "Ảnh nền (điện thoại)" },
+    { "type": "checkbox", "id": "dark", "label": "Ảnh nền tối (chữ trắng)", "default": false }
+  ],
+  "presets": [{ "name": "Hãng xe (trình chiếu)" }]
+}
+{% endschema %}

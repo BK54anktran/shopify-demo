@@ -1,0 +1,121 @@
+{{ 'xemay.css' | asset_url | stylesheet_tag }}
+<style>
+  #shopify-section-{{ section.id }} { position:sticky; top:0; z-index:50; background:#fff; }
+  .xmh-top { display:flex; align-items:center; gap:16px; height:100px; }
+  .xmh-logo { display:flex; align-items:center; gap:8px; font-weight:700; font-size:18px; color:#8a6a1f; line-height:1.1; }
+  .xmh-logo img { height:76px; width:auto; }
+  .xmh-hot { font-size:14px; font-weight:700; }
+  .xmh-hot a { color:#c40000; }
+  .xmh-hot a:hover { text-decoration:underline; }
+  .xmh-search { margin-left:auto; width:300px; display:flex; flex-direction:column; gap:8px; }
+  .xmh-search form { display:flex; }
+  .xmh-search input { flex:1; height:32px; border:1px solid #d4d4d4; border-right:0; padding:0 8px; font:inherit; font-size:14px; border-radius:4px 0 0 4px; outline:0; min-width:0; }
+  .xmh-search input:focus { border-color:var(--xm-red); }
+  .xmh-search button { width:32px; height:32px; border:0; background:var(--xm-red); color:#fff; border-radius:0 4px 4px 0; cursor:pointer; font-size:14px; }
+  .xmh-top-links { display:flex; gap:16px; font-size:13px; color:#404040; list-style:none; margin:0; padding:0; }
+  .xmh-top-links a:hover { color:var(--xm-red); }
+  .xmh-nav { background:var(--xm-dark); }
+  .xmh-nav .xm-wrap { display:flex; align-items:stretch; }
+  .xmh-nav ul { list-style:none; margin:0; padding:0; display:flex; align-items:center; }
+  .xmh-main { background:var(--xm-red); border-radius:0 40px 40px 0; padding-right:32px; }
+  .xmh-sec { margin-left:auto; }
+  .xmh-nav li { position:relative; }
+  .xmh-nav li > a, .xmh-nav li > span { display:flex; align-items:center; gap:4px; height:42px; padding:0 12px; font-size:15px; font-weight:600; text-transform:capitalize; color:#fff; }
+  .xmh-nav li > a:hover { color:#ffd2d2; }
+  .xmh-sub { display:none !important; position:absolute; left:0; top:100%; min-width:176px; background:#fff; padding:8px 0 !important; box-shadow:0 10px 24px rgba(0,0,0,.18); flex-direction:column; align-items:stretch !important; z-index:30; }
+  .xmh-sec .xmh-sub { left:auto; right:0; }
+  .xmh-nav li:hover > .xmh-sub, .xmh-nav li:focus-within > .xmh-sub { display:flex !important; }
+  .xmh-sub a { height:auto !important; padding:6px 16px !important; font-size:14px !important; font-weight:400 !important; text-transform:none !important; color:#333 !important; }
+  .xmh-sub a:hover { background:#f5f5f5; }
+  .xmh-burger { display:none; background:0; border:0; font-size:26px; cursor:pointer; padding:0; line-height:1; }
+  .xmh-mobile { display:none; background:var(--xm-dark); max-height:calc(100vh - 64px); overflow:auto; }
+  .xmh-mobile.is-open { display:block; }
+  .xmh-mobile a, .xmh-mobile span { display:block; padding:12px 16px; color:#fff; font-size:14px; font-weight:600; border-bottom:1px solid rgba(255,255,255,.1); }
+  .xmh-mobile .xmh-m2 { padding-left:32px; font-weight:400; color:rgba(255,255,255,.8); }
+  .xmh-mobile .xmh-mhot { font-weight:700; }
+  @media (max-width:1199px) { .xmh-nav { display:none; } .xmh-burger { display:block; } }
+  @media (max-width:767px) { .xmh-top { height:64px; } .xmh-logo img { height:44px; } .xmh-hot, .xmh-search { display:none; } .xmh-logo { font-size:14px; max-width:170px; } }
+</style>
+<header class="xm">
+  <div class="xm-wrap xmh-top">
+    <button class="xmh-burger" type="button" aria-label="Mở menu" aria-expanded="false" data-xmh-burger>&#9776;</button>
+    <a href="{{ routes.root_url }}" class="xmh-logo" aria-label="Trang chủ">
+      {%- if section.settings.logo != blank -%}
+        {{ section.settings.logo | image_url: width: 400 | image_tag: alt: shop.name, loading: 'eager' }}
+      {%- endif -%}
+      <span>{{ section.settings.brand_name | default: shop.name }}</span>
+    </a>
+    {%- assign hot1 = section.settings.hotline_1 | strip -%}
+    {%- assign hot2 = section.settings.hotline_2 | strip -%}
+    {%- if hot1 != blank -%}
+      <span class="xmh-hot">HOTLINE: <a href="tel:{{ hot1 | remove: ' ' | remove: '.' }}">{{ hot1 }}</a>{% if hot2 != blank %} - <a href="tel:{{ hot2 | remove: ' ' | remove: '.' }}">{{ hot2 }}</a>{% endif %}</span>
+    {%- endif -%}
+    <div class="xmh-search">
+      <form action="{{ routes.search_url }}" method="get" role="search">
+        <input type="search" name="q" placeholder="Tìm kiếm..." aria-label="Tìm kiếm" maxlength="120" autocomplete="off">
+        <button type="submit" aria-label="Tìm">&#128269;</button>
+      </form>
+      {%- if section.settings.top_menu != blank and linklists[section.settings.top_menu].links.size > 0 -%}
+        <ul class="xmh-top-links">
+          {%- for l in linklists[section.settings.top_menu].links -%}<li><a href="{{ l.url }}">{{ l.title }}</a></li>{%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+  </div>
+  {%- assign keys = 'main,sec' | split: ',' -%}
+  <nav class="xmh-nav" aria-label="Menu chính">
+    <div class="xm-wrap">
+      {%- for key in keys -%}
+        {%- if key == 'main' -%}{%- assign menu = linklists[section.settings.main_menu] -%}{%- else -%}{%- assign menu = linklists[section.settings.secondary_menu] -%}{%- endif -%}
+        {%- if menu.links.size > 0 -%}
+          <ul class="{% if key == 'main' %}xmh-main{% else %}xmh-sec{% endif %}">
+            {%- for l in menu.links -%}
+              <li>
+                <a href="{{ l.url }}">{{ l.title }}{% if l.links.size > 0 %} &#9662;{% endif %}</a>
+                {%- if l.links.size > 0 -%}
+                  <ul class="xmh-sub">{%- for c in l.links -%}<li><a href="{{ c.url }}">{{ c.title }}</a></li>{%- endfor -%}</ul>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </nav>
+  <nav class="xmh-mobile" id="xmh-mobile-{{ section.id }}" aria-label="Menu di động">
+    {%- if hot1 != blank -%}<a class="xmh-mhot" href="tel:{{ hot1 | remove: ' ' | remove: '.' }}">&#9990; {{ hot1 }}{% if hot2 != blank %} · {{ hot2 }}{% endif %}</a>{%- endif -%}
+    {%- for key in keys -%}
+      {%- if key == 'main' -%}{%- assign menu = linklists[section.settings.main_menu] -%}{%- else -%}{%- assign menu = linklists[section.settings.secondary_menu] -%}{%- endif -%}
+      {%- for l in menu.links -%}
+        <a href="{{ l.url }}">{{ l.title }}</a>
+        {%- for c in l.links -%}<a class="xmh-m2" href="{{ c.url }}">– {{ c.title }}</a>{%- endfor -%}
+      {%- endfor -%}
+    {%- endfor -%}
+  </nav>
+</header>
+<script>
+  (function () {
+    var b = document.querySelector('#shopify-section-{{ section.id }} [data-xmh-burger]');
+    var m = document.getElementById('xmh-mobile-{{ section.id }}');
+    if (!b || !m) return;
+    b.addEventListener('click', function () {
+      var o = m.classList.toggle('is-open');
+      b.setAttribute('aria-expanded', o ? 'true' : 'false');
+      b.innerHTML = o ? '&#10005;' : '&#9776;';
+    });
+  })();
+</script>
+{% schema %}
+{
+  "name": "Header Xe máy",
+  "settings": [
+    { "type": "image_picker", "id": "logo", "label": "Logo" },
+    { "type": "text", "id": "brand_name", "label": "Tên cửa hàng", "default": "Xe máy Hùng Phát" },
+    { "type": "text", "id": "hotline_1", "label": "Hotline 1", "default": "0789619698" },
+    { "type": "text", "id": "hotline_2", "label": "Hotline 2", "default": "0931320205" },
+    { "type": "link_list", "id": "main_menu", "label": "Menu chính (thanh đỏ)", "default": "main-menu" },
+    { "type": "link_list", "id": "secondary_menu", "label": "Menu phụ (bên phải thanh tối)" },
+    { "type": "link_list", "id": "top_menu", "label": "Liên kết nhỏ dưới ô tìm kiếm" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,98 @@
+{{ 'xemay.css' | asset_url | stylesheet_tag }}
+<style>
+  #xmhero-{{ section.id }} { position:relative; overflow:hidden; user-select:none; touch-action:pan-y; cursor:grab; }
+  #xmhero-{{ section.id }} .xmhero-grid { display:grid; }
+  #xmhero-{{ section.id }} .xmhero-slide { grid-area:1/1; position:relative; min-width:100%; background:#171717; color:#fff; opacity:0; pointer-events:none; transition:opacity 1.6s; }
+  #xmhero-{{ section.id }} .xmhero-slide.is-on { opacity:1; pointer-events:auto; }
+  #xmhero-{{ section.id }} img { display:block; width:100%; height:auto; }
+  #xmhero-{{ section.id }} .xmhero-pc { display:none; }
+  @media (min-width:768px) { #xmhero-{{ section.id }} .xmhero-pc { display:block; } #xmhero-{{ section.id }} .xmhero-mb { display:none; } }
+  #xmhero-{{ section.id }} .xmhero-link { position:absolute; inset:0; z-index:5; }
+  #xmhero-{{ section.id }} .xmhero-dim { position:absolute; inset:0; background:rgba(0,0,0,.45); }
+  #xmhero-{{ section.id }} .xmhero-txt { position:absolute; inset:0; display:flex; align-items:center; padding:0 24px; }
+  @media (min-width:768px) { #xmhero-{{ section.id }} .xmhero-txt { padding:0 10%; } }
+  #xmhero-{{ section.id }} h2 { font-size:clamp(40px,6vw,84px); font-weight:800; text-transform:uppercase; line-height:1.02; letter-spacing:-.01em; margin:0; }
+  #xmhero-{{ section.id }} p { margin:20px 0 0; max-width:52ch; font-size:clamp(18px,2vw,20px); }
+  #xmhero-{{ section.id }} .xmhero-dots { position:absolute; bottom:24px; left:50%; transform:translateX(-50%); display:flex; gap:8px; z-index:6; }
+  #xmhero-{{ section.id }} .xmhero-dots button { height:6px; width:24px; border:0; padding:0; background:rgba(255,255,255,.5); cursor:pointer; transition:all .3s; }
+  #xmhero-{{ section.id }} .xmhero-dots button.is-on { width:40px; background:#fff; }
+</style>
+{%- if section.blocks.size > 0 -%}
+<section id="xmhero-{{ section.id }}" class="xm" aria-roledescription="carousel" aria-label="Banner" data-interval="{{ section.settings.interval | times: 1000 }}">
+  <div class="xmhero-grid">
+    {%- for block in section.blocks -%}
+      <div class="xmhero-slide{% if forloop.first %} is-on{% endif %}" {{ block.shopify_attributes }} aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
+        {%- assign t = block.settings.title -%}
+        {%- assign load = 'lazy' -%}{%- if forloop.first -%}{%- assign load = 'eager' -%}{%- endif -%}
+        {%- if block.settings.image_mobile != blank -%}
+          <span class="xmhero-mb">{{ block.settings.image_mobile | image_url: width: 900 | image_tag: alt: t, loading: load, sizes: '100vw', widths: '400,600,900' }}</span>
+        {%- endif -%}
+        {%- if block.settings.image != blank -%}
+          <span class="{% if block.settings.image_mobile != blank %}xmhero-pc{% endif %}">{{ block.settings.image | image_url: width: 2000 | image_tag: alt: t, loading: load, sizes: '100vw', widths: '800,1200,1600,2000' }}</span>
+        {%- endif -%}
+        {%- if block.settings.dim -%}<div class="xmhero-dim"></div>{%- endif -%}
+        {%- if block.settings.link != blank -%}<a class="xmhero-link" href="{{ block.settings.link }}" aria-label="{{ t | default: 'Xem xe' }}"{% unless forloop.first %} tabindex="-1"{% endunless %}></a>{%- endif -%}
+        {%- if t != blank or block.settings.subtitle != blank -%}
+          <div class="xmhero-txt"><div>
+            {%- if t != blank -%}<h2>{{ t }}</h2>{%- endif -%}
+            {%- if block.settings.subtitle != blank -%}<p>{{ block.settings.subtitle }}</p>{%- endif -%}
+          </div></div>
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+  </div>
+  {%- if section.blocks.size > 1 -%}
+    <div class="xmhero-dots">
+      {%- for block in section.blocks -%}<button type="button" aria-label="Tới slide {{ forloop.index }}" class="{% if forloop.first %}is-on{% endif %}"></button>{%- endfor -%}
+    </div>
+  {%- endif -%}
+</section>
+<script>
+  (function () {
+    var root = document.getElementById('xmhero-{{ section.id }}');
+    if (!root) return;
+    var slides = root.querySelectorAll('.xmhero-slide'), dots = root.querySelectorAll('.xmhero-dots button');
+    var n = slides.length, i = 0, t, x0 = null, moved = false;
+    var ms = parseInt(root.dataset.interval, 10) || 5000;
+    function show(k) {
+      i = (k + n) % n;
+      slides.forEach(function (s, j) { s.classList.toggle('is-on', j === i); s.setAttribute('aria-hidden', j === i ? 'false' : 'true'); var a = s.querySelector('.xmhero-link'); if (a) a.tabIndex = j === i ? 0 : -1; });
+      dots.forEach(function (d, j) { d.classList.toggle('is-on', j === i); });
+      arm();
+    }
+    function arm() { clearTimeout(t); if (n > 1 && x0 === null && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) t = setTimeout(function () { show(i + 1); }, ms); }
+    dots.forEach(function (d, j) { d.addEventListener('click', function () { show(j); }); });
+    root.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button !== 0) return; x0 = e.clientX; moved = false; clearTimeout(t); });
+    function end(x) { if (x0 === null) return; var dx = x - x0; x0 = null; if (Math.abs(dx) > 10) moved = true; if (Math.abs(dx) > 50 && n > 1) show(dx < 0 ? i + 1 : i - 1); else arm(); }
+    root.addEventListener('pointerup', function (e) { end(e.clientX); });
+    root.addEventListener('pointercancel', function () { x0 = null; arm(); });
+    root.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    root.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    arm();
+  })();
+</script>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Banner Xe máy",
+  "max_blocks": 12,
+  "settings": [
+    { "type": "range", "id": "interval", "label": "Giây mỗi banner", "min": 2, "max": 12, "step": 1, "default": 5 }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Banner",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Ảnh (máy tính)" },
+        { "type": "image_picker", "id": "image_mobile", "label": "Ảnh cho điện thoại" },
+        { "type": "url", "id": "link", "label": "Link khi bấm vào banner" },
+        { "type": "text", "id": "title", "label": "Tiêu đề (có thể bỏ trống)" },
+        { "type": "text", "id": "subtitle", "label": "Dòng mô tả" },
+        { "type": "checkbox", "id": "dim", "label": "Phủ lớp tối lên ảnh", "default": false }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Banner Xe máy", "blocks": [{ "type": "slide" }] }]
+}
+{% endschema %}

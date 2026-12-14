@@ -1,0 +1,78 @@
+{{ 'xemay.css' | asset_url | stylesheet_tag }}
+<style>
+  #xmft-{{ section.id }} { background:#000; color:#fff; font-size:14px; overflow:hidden; }
+  #xmft-{{ section.id }} .xmft-grid { display:grid; gap:32px; padding-block:56px; }
+  #xmft-{{ section.id }} p { margin:0; }
+  #xmft-{{ section.id }} .xmft-tel { margin-top:12px; font-weight:600; }
+  #xmft-{{ section.id }} .xmft-tel span { color:#ef4444; }
+  #xmft-{{ section.id }} .xmft-tel a:hover { text-decoration:underline; }
+  #xmft-{{ section.id }} .xmft-brand { margin-top:20px; background:#171717; padding:20px; }
+  #xmft-{{ section.id }} .xmft-brand img { height:80px; width:auto; background:#fff; border-radius:4px; padding:4px; margin-bottom:12px; display:block; }
+  #xmft-{{ section.id }} .xmft-brand b { text-transform:uppercase; }
+  #xmft-{{ section.id }} .xmft-brand a { display:inline-block; margin-top:12px; }
+  #xmft-{{ section.id }} a:hover { color:#f87171; }
+  #xmft-{{ section.id }} .xmft-cols { display:grid; grid-template-columns:1fr 1fr; gap:12px 24px; text-transform:uppercase; }
+  #xmft-{{ section.id }} ul { list-style:none; margin:0; padding:0; display:grid; gap:12px; align-content:start; }
+  #xmft-{{ section.id }} h3 { margin:0 0 12px; font-size:14px; font-weight:700; text-transform:uppercase; }
+  #xmft-{{ section.id }} .xmft-addr { line-height:1.6; }
+  #xmft-{{ section.id }} .xmft-mark { max-width:var(--xm-max); margin-inline:auto; padding:24px 16px 8px; font-size:min(15.6vw,213px); font-weight:800; text-transform:uppercase; line-height:.9; letter-spacing:-.03em; color:var(--xm-red); white-space:nowrap; user-select:none; }
+  #xmft-{{ section.id }} .xmft-copy { padding-block:20px; font-size:13px; text-transform:uppercase; color:#d4d4d4; }
+  .xmft-float { position:fixed; right:12px; bottom:96px; z-index:40; display:flex; flex-direction:column; gap:12px; }
+  .xmft-float a { display:grid; place-items:center; width:48px; height:48px; border-radius:50%; color:#fff; font-size:22px; box-shadow:0 4px 12px rgba(0,0,0,.3); }
+  @media (min-width:768px) { #xmft-{{ section.id }} .xmft-grid { grid-template-columns:1fr 1.2fr 1.3fr; } }
+</style>
+{%- assign hot1 = section.settings.hotline_1 | strip -%}
+{%- assign hot2 = section.settings.hotline_2 | strip -%}
+<footer id="xmft-{{ section.id }}" class="xm">
+  <div class="xm-wrap xmft-grid">
+    <div class="xm-rv">
+      <p>{{ section.settings.intro }}</p>
+      {%- assign hl = hot1 | append: '|' | append: hot2 | split: '|' -%}
+      {%- for h0 in hl -%}{%- assign h = h0 | strip -%}{%- if h != blank -%}
+        <p class="xmft-tel"><span>*</span> <a href="tel:{{ h | remove: ' ' | remove: '.' }}">{{ h }}</a></p>
+      {%- endif -%}{%- endfor -%}
+      <div class="xmft-brand">
+        {%- if section.settings.logo != blank -%}{{ section.settings.logo | image_url: width: 300 | image_tag: alt: section.settings.brand, loading: 'lazy' }}{%- endif -%}
+        <b>{{ section.settings.brand }}</b>
+        {%- if section.settings.facebook != blank -%}<br><a href="{{ section.settings.facebook }}" target="_blank" rel="noopener noreferrer">Facebook</a>{%- endif -%}
+        {%- if section.settings.tiktok != blank -%}<br><a href="{{ section.settings.tiktok }}" target="_blank" rel="noopener noreferrer">TikTok</a>{%- endif -%}
+      </div>
+    </div>
+    <div class="xmft-cols xm-rv" style="transition-delay:90ms">
+      {%- assign m1 = linklists[section.settings.menu_1] -%}{%- assign m2 = linklists[section.settings.menu_2] -%}
+      <ul>{%- for l in m1.links -%}<li><a href="{{ l.url }}">{{ l.title }}</a></li>{%- endfor -%}</ul>
+      <ul>{%- for l in m2.links -%}<li><a href="{{ l.url }}">{{ l.title }}</a></li>{%- endfor -%}</ul>
+    </div>
+    <div class="xm-rv" style="transition-delay:180ms">
+      <h3>Hệ thống cửa hàng</h3>
+      <ul class="xmft-addr">{%- assign lines = section.settings.addresses | newline_to_br | split: '<br />' -%}{%- for l in lines -%}{%- assign t = l | strip -%}{%- if t != blank -%}<li>{{ t }}</li>{%- endif -%}{%- endfor -%}</ul>
+    </div>
+  </div>
+  <div class="xmft-mark" aria-hidden="true">{{ section.settings.wordmark | default: section.settings.brand }}</div>
+  <div class="xm-wrap xmft-copy">&copy; {{ 'now' | date: '%Y' }} {{ section.settings.brand }}</div>
+</footer>
+{%- if section.settings.show_float -%}
+  <div class="xmft-float xm">
+    {%- if section.settings.facebook != blank -%}<a href="{{ section.settings.facebook }}" target="_blank" rel="noopener noreferrer" aria-label="Nhắn tin qua Facebook" style="background:#0a7cff">&#128172;</a>{%- endif -%}
+    {%- if hot1 != blank -%}<a href="tel:{{ hot1 | remove: ' ' | remove: '.' }}" aria-label="Gọi hotline" style="background:#16a34a">&#9990;</a>{%- endif -%}
+  </div>
+{%- endif -%}
+{% schema %}
+{
+  "name": "Chân trang Xe máy",
+  "settings": [
+    { "type": "text", "id": "intro", "label": "Câu mở đầu", "default": "Liên hệ để được tư vấn và nhận ngay ưu đãi!" },
+    { "type": "text", "id": "hotline_1", "label": "Hotline 1", "default": "0789619698" },
+    { "type": "text", "id": "hotline_2", "label": "Hotline 2", "default": "0931320205" },
+    { "type": "image_picker", "id": "logo", "label": "Logo" },
+    { "type": "text", "id": "brand", "label": "Tên cửa hàng", "default": "Xe máy Hùng Phát" },
+    { "type": "text", "id": "wordmark", "label": "Chữ đỏ lớn (bỏ trống = tên cửa hàng)" },
+    { "type": "url", "id": "facebook", "label": "Facebook", "default": "https://www.facebook.com/HEADHungPhatBaTri/" },
+    { "type": "url", "id": "tiktok", "label": "TikTok", "default": "https://www.tiktok.com/@xemayhungphat9999" },
+    { "type": "link_list", "id": "menu_1", "label": "Menu cột 1", "default": "footer" },
+    { "type": "link_list", "id": "menu_2", "label": "Menu cột 2 (danh sách hãng)" },
+    { "type": "textarea", "id": "addresses", "label": "Hệ thống cửa hàng (mỗi dòng một cửa hàng)", "default": "HEAD Hùng Phát: 23A1 đường Trần Hưng Đạo, xã Ba Tri, tỉnh Vĩnh Long\nXe máy Hùng Phát Giồng Trôm: 51 ấp Bình An, xã Giồng Trôm, tỉnh Vĩnh Long (gần chợ chiều Bình Thành)\nYamaha Town Hùng Dũng: 90A đường 19/5, xã Ba Tri, tỉnh Vĩnh Long\nVinFast Ngọc Thủy: 10B đường Trần Hưng Đạo, xã Ba Tri, tỉnh Vĩnh Long" },
+    { "type": "checkbox", "id": "show_float", "label": "Nút nổi Facebook và gọi điện", "default": true }
+  ]
+}
+{% endschema %}
