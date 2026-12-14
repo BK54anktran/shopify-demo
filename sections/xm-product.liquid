@@ -133,7 +133,7 @@
     {%- endif -%}
   </div>
 
-  <script type="application/json" data-variants>[{% for v in product.variants %}{"o":{{ v.options | json }},"i":{% if v.featured_media != blank %}{{ v.featured_media | image_url: width: 1400 | json }}{% else %}""{% endif %},"p":{% if v.price == 0 %}"Liên hệ"{% else %}{{ v.price | money | json }}{% endif %}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
+  <script type="application/json" data-variants>[{% for v in product.variants %}{"n":{{ v.price }},"o":{{ v.options | json }},"i":{% if v.featured_media != blank %}{{ v.featured_media | image_url: width: 1400 | json }}{% else %}""{% endif %},"p":{% if v.price == 0 %}"Liên hệ"{% else %}{{ v.price | money | json }}{% endif %}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
   <script>
     (function () {
       var root = document.getElementById('xm-pd-{{ section.id }}');
@@ -161,6 +161,7 @@
           });
         });
         price.textContent = sel ? sel.p : all;
+        if (sel) document.dispatchEvent(new CustomEvent('variant:update', { detail: { resource: { price: sel.n } } }));
         if (sel && sel.i) showImg(sel.i);
       }
       groups.forEach(function (g, i) {
