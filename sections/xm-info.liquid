@@ -52,7 +52,7 @@
               <p class="xm-info__kind">{{ s_kinds[forloop.index0] }}</p>
               <ul class="xm-info__rows">
                 <li><i>⌖</i><span>{{ s_addr[forloop.index0] }}</span></li>
-                <li><i>◔</i><span>{{ hours }}</span></li>
+                <li><i><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><span>{{ hours }}</span></li>
                 <li><i>✆</i><span><a href="tel:{{ tel1 }}">{{ tel1 }}</a> <a href="tel:{{ tel2 }}">{{ tel2 }}</a></span></li>
               </ul>
               <div class="xm-info__cta two">
@@ -70,7 +70,7 @@
       <div class="xm-info__three">
         <section><b class="ic">✆</b><h2>Gọi hotline</h2><p>Tư vấn và báo giá nhanh nhất.</p><a class="is-red" href="tel:{{ tel1 }}">{{ tel1 }}</a><a class="is-red" href="tel:{{ tel2 }}">{{ tel2 }}</a></section>
         <section><b class="ic blue">💬</b><h2>Nhắn tin Facebook</h2><p>Gửi câu hỏi hoặc hình xe bạn quan tâm, cửa hàng sẽ phản hồi.</p><a class="is-blue" href="{{ fb }}" target="_blank" rel="noopener noreferrer">Mở Facebook cửa hàng</a></section>
-        <section><b class="ic">◔</b><h2>Giờ làm việc</h2><p>Mở cửa cả tuần, kể cả cuối tuần.</p><p class="hrs">{{ hours }}</p></section>
+        <section><b class="ic"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></b><h2>Giờ làm việc</h2><p>Mở cửa cả tuần, kể cả cuối tuần.</p><p class="hrs">{{ hours }}</p></section>
       </div>
       <h2 class="xm-info__h2">Địa chỉ cửa hàng</h2>
       <ul class="xm-info__addr">
