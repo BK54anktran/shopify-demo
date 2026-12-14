@@ -1,0 +1,99 @@
+{%- comment -%} Trang Về chúng tôi, Liên hệ, Hệ thống cửa hàng: chuyển từ AboutView, ContactView, StoreList của xemayhungphat.vn {%- endcomment -%}
+{%- assign mode = section.settings.mode -%}
+{%- assign brand = 'Xe máy Hùng Phát' -%}
+{%- assign tel1 = '0789619698' -%}
+{%- assign tel2 = '0931320205' -%}
+{%- assign fb = 'https://www.facebook.com/HEADHungPhatBaTri/' -%}
+{%- assign s_names = 'HEAD Hùng Phát|Xe máy Hùng Phát Giồng Trôm|Yamaha Town Hùng Dũng|VinFast Ngọc Thủy' | split: '|' -%}
+{%- assign s_kinds = 'Showroom và xưởng dịch vụ|Cửa hàng xe máy|Đại lý Yamaha|Đại lý VinFast' | split: '|' -%}
+{%- assign s_addr = '23A1 đường Trần Hưng Đạo, xã Ba Tri, tỉnh Vĩnh Long|51 ấp Bình An, xã Giồng Trôm, tỉnh Vĩnh Long (gần chợ chiều Bình Thành)|90A đường 19/5, xã Ba Tri, tỉnh Vĩnh Long|10B đường Trần Hưng Đạo, xã Ba Tri, tỉnh Vĩnh Long' | split: '|' -%}
+{%- assign hours = '7:30 - 19:00, thứ Hai đến Chủ nhật' -%}
+{%- assign shop_img = 'xm-cua-hang.webp' | file_url -%}
+{%- case mode -%}{%- when 'stores' -%}{%- assign title = 'Hệ thống cửa hàng' -%}{%- when 'contact' -%}{%- assign title = 'Liên hệ' -%}{%- else -%}{%- assign title = 'Về chúng tôi' -%}{%- endcase -%}
+
+<div class="xm xm-info">
+  <div class="xm-info__in{% if mode == 'about' %} is-narrow{% endif %}">
+    <nav class="xm-info__crumb" aria-label="Đường dẫn"><a href="/">Trang chủ</a> › <b>{{ title }}</b></nav>
+
+    {%- if mode == 'about' -%}
+      <article class="xm-info__card">
+        <h1>Về {{ brand }}</h1>
+        <div class="xm-info__hero"><img src="{{ shop_img }}" alt="Cửa hàng {{ brand }}" width="920" height="518"></div>
+        <div class="xm-info__text">
+          <p>{{ brand }} là cửa hàng chuyên mua bán xe máy, từ xe số, xe tay ga đến xe điện, kèm dịch vụ bảo dưỡng và phụ tùng. Chúng tôi mong mỗi khách hàng chọn được chiếc xe vừa túi tiền, vừa hợp nhu cầu đi lại.</p>
+          <p>Đội ngũ tư vấn luôn đặt sự rõ ràng lên hàng đầu: giới thiệu đúng xe, báo giá đủ khoản và hỗ trợ bạn đến khi nhận xe.</p>
+        </div>
+        <h2>Giá trị chúng tôi theo đuổi</h2>
+        <ul class="xm-info__vals">
+          <li><h3>Tư vấn đúng nhu cầu</h3><p>Hỏi rõ bạn đi làm, đi học hay chạy dịch vụ để gợi ý mẫu xe và mức giá phù hợp, không ép mua.</p></li>
+          <li><h3>Giá minh bạch</h3><p>Báo giá rõ ràng, nêu đủ các khoản trước khi bạn quyết định.</p></li>
+          <li><h3>Đồng hành sau bán hàng</h3><p>Bảo dưỡng, thay phụ tùng và hỗ trợ giấy tờ ngay tại cửa hàng.</p></li>
+        </ul>
+        <h2>Tại cửa hàng</h2>
+        <ul class="xm-info__offers">
+          <li>Xe số, xe tay ga, xe điện</li><li>Bảo dưỡng và sửa chữa</li><li>Phụ tùng và phụ kiện chính hãng</li><li>Hỗ trợ thủ tục giấy tờ</li>
+        </ul>
+        <div class="xm-info__cta">
+          <a class="is-red" href="tel:{{ tel1 }}">✆ Gọi {{ tel1 }}</a>
+          <a class="is-red" href="tel:{{ tel2 }}">✆ Gọi {{ tel2 }}</a>
+          <a class="is-blue" href="{{ fb }}" target="_blank" rel="noopener noreferrer">💬 Nhắn tin Facebook</a>
+        </div>
+      </article>
+
+    {%- elsif mode == 'stores' -%}
+      <h1 class="xm-info__h1">Hệ thống cửa hàng</h1>
+      <p class="xm-info__lead">Ghé cửa hàng gần bạn để xem xe trực tiếp và được tư vấn. Bạn cũng có thể gọi hotline để hẹn giờ trước.</p>
+      <ul class="xm-info__stores">
+        {%- for n in s_names -%}
+          <li>
+            <div class="xm-info__simg"><img src="{{ shop_img }}" alt="{{ n }}" loading="lazy" width="600" height="338"></div>
+            <div class="xm-info__sbody">
+              <h2>{{ n }}</h2>
+              <p class="xm-info__kind">{{ s_kinds[forloop.index0] }}</p>
+              <ul class="xm-info__rows">
+                <li><i>⌖</i><span>{{ s_addr[forloop.index0] }}</span></li>
+                <li><i>◔</i><span>{{ hours }}</span></li>
+                <li><i>✆</i><span><a href="tel:{{ tel1 }}">{{ tel1 }}</a> <a href="tel:{{ tel2 }}">{{ tel2 }}</a></span></li>
+              </ul>
+              <div class="xm-info__cta two">
+                <a class="is-red" href="tel:{{ tel1 }}">✆ Gọi cửa hàng</a>
+                <a class="is-blue" href="{{ fb }}" target="_blank" rel="noopener noreferrer">💬 Nhắn tin Facebook</a>
+              </div>
+            </div>
+          </li>
+        {%- endfor -%}
+      </ul>
+
+    {%- else -%}
+      <h1 class="xm-info__h1">Liên hệ</h1>
+      <p class="xm-info__lead">{{ brand }} luôn sẵn sàng tư vấn chọn xe, báo giá và đặt lịch bảo dưỡng. Chọn cách liên hệ thuận tiện nhất với bạn.</p>
+      <div class="xm-info__three">
+        <section><b class="ic">✆</b><h2>Gọi hotline</h2><p>Tư vấn và báo giá nhanh nhất.</p><a class="is-red" href="tel:{{ tel1 }}">{{ tel1 }}</a><a class="is-red" href="tel:{{ tel2 }}">{{ tel2 }}</a></section>
+        <section><b class="ic blue">💬</b><h2>Nhắn tin Facebook</h2><p>Gửi câu hỏi hoặc hình xe bạn quan tâm, cửa hàng sẽ phản hồi.</p><a class="is-blue" href="{{ fb }}" target="_blank" rel="noopener noreferrer">Mở Facebook cửa hàng</a></section>
+        <section><b class="ic">◔</b><h2>Giờ làm việc</h2><p>Mở cửa cả tuần, kể cả cuối tuần.</p><p class="hrs">{{ hours }}</p></section>
+      </div>
+      <h2 class="xm-info__h2">Địa chỉ cửa hàng</h2>
+      <ul class="xm-info__addr">
+        {%- for n in s_names -%}
+          <li><i>⌖</i><div><p class="nm">{{ n }}</p><p>{{ s_addr[forloop.index0] }}</p><p>{{ hours }}</p></div></li>
+        {%- endfor -%}
+      </ul>
+      <p class="xm-info__more"><a href="/pages/he-thong-cua-hang">Xem chi tiết hệ thống cửa hàng</a></p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Trang thông tin",
+  "settings": [
+    { "type": "select", "id": "mode", "label": "Nội dung trang", "default": "about",
+      "options": [
+        { "value": "about", "label": "Về chúng tôi" },
+        { "value": "contact", "label": "Liên hệ" },
+        { "value": "stores", "label": "Hệ thống cửa hàng" }
+      ] }
+  ],
+  "presets": [{ "name": "Trang thông tin" }]
+}
+{% endschema %}
