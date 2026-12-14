@@ -1,7 +1,8 @@
 {%- comment -%} Trang chi tiết xe: chuyển từ ProductDetail.tsx của xemayhungphat.vn {%- endcomment -%}
 {%- assign hot1 = section.settings.hotline_1 | strip -%}
 {%- assign hot2 = section.settings.hotline_2 | strip -%}
-{%- assign coll = collections[product.vendor | handleize] -%}
+{%- assign vh = product.vendor | handleize -%}
+{%- assign coll = collections[vh] -%}
 {%- assign min_p = product.price_min -%}
 {%- assign max_p = product.price_max -%}
 {%- capture price_all -%}
