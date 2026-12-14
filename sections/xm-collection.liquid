@@ -1,0 +1,111 @@
+{%- comment -%} Trang bảng giá xe máy: chuyển từ ProductList.tsx của xemayhungphat.vn {%- endcomment -%}
+{%- assign cur_sort = collection.sort_by | default: collection.default_sort_by -%}
+{%- assign brand_handles = 'honda|yamaha|sym|kymco|vinfast|xe-nhap-khau' | split: '|' -%}
+{%- paginate collection.products by 12 -%}
+<div class="xm xm-col">
+  <div class="xm-col__in">
+    <nav class="xm-col__crumb" aria-label="Breadcrumb"><a href="/">Trang chủ</a> › <b>{% if collection.handle == 'all' %}Bảng giá xe máy{% else %}{{ collection.title }}{% endif %}</b></nav>
+    <div class="xm-col__grid">
+      <aside class="xm-col__side">
+        <form id="xm-col-form" method="get" action="{{ collection.url }}">
+          <fieldset>
+            <legend>Hãng xe</legend>
+            <ul>
+              <li><a href="/collections/all"{% if collection.handle == 'all' %} class="is-on"{% endif %}><i></i>Tất cả xe</a></li>
+              {%- for h in brand_handles -%}
+                {%- assign bc = collections[h] -%}
+                {%- if bc.handle != blank -%}
+                  <li><a href="{{ bc.url }}"{% if collection.handle == bc.handle %} class="is-on"{% endif %}><i></i>{{ bc.title }} <span>({{ bc.products_count }})</span></a></li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+          </fieldset>
+          {%- for f in collection.filters -%}
+            {%- if f.type == 'price_range' -%}
+              <fieldset>
+                <legend>Giá xe (₫)</legend>
+                <div class="xm-col__price">
+                  <input type="number" min="0" inputmode="numeric" name="{{ f.min_value.param_name }}" placeholder="0"{% if f.min_value.value != null %} value="{{ f.min_value.value | divided_by: 100 }}"{% endif %} aria-label="Giá từ">
+                  <span>–</span>
+                  <input type="number" min="0" inputmode="numeric" name="{{ f.max_value.param_name }}" placeholder="{{ f.range_max | divided_by: 100 }}"{% if f.max_value.value != null %} value="{{ f.max_value.value | divided_by: 100 }}"{% endif %} aria-label="Giá đến">
+                </div>
+              </fieldset>
+            {%- endif -%}
+          {%- endfor -%}
+          <input type="hidden" name="sort_by" value="{{ cur_sort }}">
+          <button type="submit" class="xm-col__apply">Áp dụng</button>
+          <a class="xm-col__reset" href="{{ collection.url }}">Xoá bộ lọc</a>
+        </form>
+      </aside>
+
+      <section aria-label="Danh sách xe">
+        <div class="xm-col__head">
+          <div>
+            <h1>{% if collection.handle == 'all' %}Bảng giá xe máy{% else %}{{ collection.title }}{% endif %}</h1>
+            <p>{% if collection.products_count > 0 %}Hiển thị {{ collection.products.size }} trên {{ collection.products_count }} xe{% else %}Không có xe nào{% endif %}</p>
+          </div>
+          <label class="xm-col__sort">Sắp xếp:
+            <select id="xm-col-sort">
+              {%- assign opts = 'manual|price-ascending|price-descending|title-ascending' | split: '|' -%}
+              {%- assign names = 'Mặc định|Giá thấp đến cao|Giá cao đến thấp|Tên A đến Z' | split: '|' -%}
+              {%- for o in opts -%}
+                {%- if o == "title-ascending" and collection.default_sort_by == "title-ascending" -%}{%- continue -%}{%- endif -%}
+                {%- assign ov = o -%}
+                {%- if o == 'manual' -%}{%- assign ov = collection.default_sort_by -%}{%- endif -%}
+                <option value="{{ ov }}"{% if cur_sort == ov %} selected{% endif %}>{{ names[forloop.index0] }}</option>
+              {%- endfor -%}
+            </select>
+          </label>
+        </div>
+
+        {%- if collection.products.size == 0 -%}
+          <div class="xm-col__empty"><p>Không có xe phù hợp với bộ lọc hiện tại.</p><a href="{{ collection.url }}">Xoá bộ lọc</a></div>
+        {%- else -%}
+          <ul class="xm-col__list">
+            {%- for p in collection.products -%}
+              <li class="xm-col__card">
+                <h2><a href="{{ p.url }}">{{ p.title }}</a></h2>
+                <p class="xm-col__meta">{{ p.vendor }}{% if p.type != blank %} · {{ p.type }}{% endif %}</p>
+                <p class="xm-col__pr"><small>Giá </small><strong>{% if p.price_min == 0 %}Liên hệ{% else %}{{ p.price_min | money }}{% if p.price_max != p.price_min %} – {{ p.price_max | money }}{% endif %}{% endif %}</strong></p>
+                <a class="xm-col__img" href="{{ p.url }}" tabindex="-1" aria-hidden="true">
+                  {%- if p.featured_image -%}<img src="{{ p.featured_image | image_url: width: 640 }}" alt="{{ p.title | escape }}" loading="lazy" width="640" height="480">{%- endif -%}
+                </a>
+                <a class="xm-col__btn" href="{{ p.url }}">Xem chi tiết</a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        {%- if paginate.pages > 1 -%}
+          {%- assign cp = paginate.current_page | append: '' -%}
+          <nav class="xm-col__pg" aria-label="Phân trang">
+            {%- if paginate.previous -%}<a href="{{ paginate.previous.url }}" aria-label="Trang trước">‹</a>{%- else -%}<span class="is-dis">‹</span>{%- endif -%}
+            {%- for part in paginate.parts -%}
+              {%- if part.is_link -%}<a href="{{ part.url }}">{{ part.title }}</a>
+              {%- elsif part.title == cp -%}<span class="is-cur" aria-current="page">{{ part.title }}</span>
+              {%- else -%}<span class="is-dis">{{ part.title }}</span>{%- endif -%}
+            {%- endfor -%}
+            {%- if paginate.next -%}<a href="{{ paginate.next.url }}" aria-label="Trang sau">›</a>{%- else -%}<span class="is-dis">›</span>{%- endif -%}
+          </nav>
+        {%- endif -%}
+      </section>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var form = document.getElementById('xm-col-form');
+      var sel = document.getElementById('xm-col-sort');
+      if (!form || !sel) return;
+      sel.addEventListener('change', function () {
+        form.querySelector('input[name="sort_by"]').value = sel.value;
+        form.submit();
+      });
+    })();
+  </script>
+</div>
+{%- endpaginate -%}
+
+
+{% schema %}
+{ "name": "Bảng giá xe máy", "settings": [] }
+{% endschema %}

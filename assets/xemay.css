@@ -15,3 +15,52 @@
   .xm-rv { opacity:0; transform:translateY(24px); transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1); }
   .xm-rv.xm-in { opacity:1; transform:none; }
 }
+
+/* Trang bảng giá xe máy */
+.xm-col { background:#f5f5f5; padding-bottom:48px; }
+.xm-col__in { max-width:1218px; margin:0 auto; padding:0 16px; }
+.xm-col__crumb { padding:16px 0; font-size:12px; color:#737373; }
+.xm-col__crumb a:hover { color:var(--xm-red); }
+.xm-col__crumb b { color:#262626; font-weight:600; }
+.xm-col__grid { display:grid; gap:24px; }
+.xm-col__side { align-self:start; background:#fff; padding:20px; }
+.xm-col__side fieldset { border:0; margin:0 0 24px; padding:0; }
+.xm-col__side legend { margin-bottom:12px; padding:0; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
+.xm-col__side ul { list-style:none; margin:0; padding:0; display:grid; gap:8px; font-size:14px; }
+.xm-col__side li a { display:flex; align-items:center; gap:8px; }
+.xm-col__side li a i { width:16px; height:16px; border:1px solid #a3a3a3; background:#fff; flex:none; }
+.xm-col__side li a.is-on { font-weight:600; }
+.xm-col__side li a.is-on i { background:var(--xm-red); border-color:var(--xm-red); box-shadow:inset 0 0 0 3px #fff; }
+.xm-col__side li a span { color:#a3a3a3; font-weight:400; }
+.xm-col__price { display:flex; align-items:center; gap:8px; }
+.xm-col__price input { width:100%; min-width:0; border:1px solid #d4d4d4; padding:8px; font-size:14px; background:#fff; }
+.xm-col__apply { width:100%; border:0; background:#000; color:#fff !important; padding:10px; font-size:12px; font-weight:700; text-transform:uppercase; cursor:pointer; }
+.xm-col__apply:hover { background:var(--xm-red); }
+.xm-col__reset { display:block; margin-top:10px; text-align:center; font-size:13px; color:#737373; text-decoration:underline; }
+.xm-col__head { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:16px; }
+.xm-col__head h1 { margin:0; font-size:24px; font-weight:600; text-transform:uppercase; }
+.xm-col__head p { margin:4px 0 0; font-size:14px; color:#737373; }
+.xm-col__sort { display:flex; align-items:center; gap:8px; font-size:14px; }
+.xm-col__sort select { border:1px solid #d4d4d4; background:#fff; padding:6px 8px; font-size:14px; }
+.xm-col__list { list-style:none; margin:0; padding:0; display:grid; gap:16px; grid-template-columns:1fr; }
+.xm-col__card { display:flex; flex-direction:column; background:#fff; padding:16px; }
+.xm-col__card h2 { margin:0; font-size:18px; font-weight:600; text-transform:uppercase; }
+.xm-col__meta { margin:2px 0 0; font-size:12px; color:#737373; }
+.xm-col__pr { margin:8px 0 0; font-size:14px; }
+.xm-col__pr small { font-size:12px; color:#737373; }
+.xm-col__img { display:block; margin-top:12px; aspect-ratio:4/3; overflow:hidden; background:#fff; }
+.xm-col__img img { width:100%; height:100%; object-fit:contain; transition:transform .5s; }
+.xm-col__img:hover img { transform:scale(1.05); }
+.xm-col__btn { margin-top:12px; background:#000; color:#fff !important; padding:10px 16px; text-align:center; font-size:12px; font-weight:700; text-transform:uppercase; }
+.xm-col__btn:hover { background:var(--xm-red); }
+.xm-col__empty { background:#fff; padding:40px; text-align:center; }
+.xm-col__empty a { display:inline-block; margin-top:16px; background:var(--xm-red); color:#fff; padding:8px 20px; font-size:13px; font-weight:700; text-transform:uppercase; }
+.xm-col__pg { display:flex; justify-content:center; gap:8px; margin-top:24px; }
+.xm-col__pg a,.xm-col__pg span { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; background:#fff; font-size:14px; font-weight:600; }
+.xm-col__pg a:hover { color:var(--xm-red); }
+.xm-col__pg .is-cur { background:var(--xm-red); color:#fff; }
+.xm-col__pg .is-dis { opacity:.4; }
+@media (min-width:640px) { .xm-col__list { grid-template-columns:repeat(2,1fr); } }
+@media (min-width:1024px) { .xm-col__grid { grid-template-columns:260px 1fr; } }
+@media (min-width:1280px) { .xm-col__list { grid-template-columns:repeat(3,1fr); } }
+.xm-col__price input::placeholder { color:#a3a3a3; }
