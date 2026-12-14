@@ -11,6 +11,21 @@
   "sections": {
     "main": {
       "type": "xm-product",
+      "blocks": {
+        "xm_tools_installment_V7Jng7": {
+          "type": "shopify://apps/xm-tools/blocks/installment/01a27579-e28b-7ca5-b1fa-49dc13c0b0f4",
+          "settings": {
+            "heading": "Trả góp tham khảo",
+            "down_percent": 30,
+            "rate_percent": 20,
+            "months": "6,12,24,36",
+            "note": "Số liệu chỉ để tham khảo. Liên hệ cửa hàng để được tư vấn hồ sơ và lãi suất chính xác."
+          }
+        }
+      },
+      "block_order": [
+        "xm_tools_installment_V7Jng7"
+      ],
       "settings": {
         "hotline_1": "0789619698",
         "hotline_2": "0931320205",
@@ -18,5 +33,7 @@
       }
     }
   },
-  "order": ["main"]
+  "order": [
+    "main"
+  ]
 }
