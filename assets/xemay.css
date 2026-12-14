@@ -64,3 +64,9 @@
 @media (min-width:1024px) { .xm-col__grid { grid-template-columns:260px 1fr; } }
 @media (min-width:1280px) { .xm-col__list { grid-template-columns:repeat(3,1fr); } }
 .xm-col__price input::placeholder { color:#a3a3a3; }
+
+/* Tab chi tiết xe: chỉ tab đang chọn có gạch đỏ */
+.xm-pd__tabbar { overflow-x:auto; scrollbar-width:none; }
+.xm-pd__tabbar button { flex:none; border:0; border-bottom:4px solid transparent; background:none; color:#a3a3a3; padding:16px 24px; font:inherit; text-transform:uppercase; cursor:pointer; }
+.xm-pd__tabbar button:hover { color:#fff; }
+.xm-pd__tabbar button[aria-selected="true"] { border-bottom-color:var(--xm-red); color:#fff; }
