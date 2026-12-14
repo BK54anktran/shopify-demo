@@ -15,12 +15,41 @@
         "s1": {
           "type": "slide",
           "settings": {
+            "image": "shopify://shop_images/xm-banner-1.webp",
+            "image_mobile": "shopify://shop_images/xm-banner-1-mobile.webp",
+            "link": "/collections/all"
+          }
+        },
+        "s2": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/xm-banner-2.webp",
+            "image_mobile": "shopify://shop_images/xm-banner-2-mobile.webp",
+            "link": "/collections/all"
+          }
+        },
+        "s3": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/xm-banner-3.webp",
+            "image_mobile": "shopify://shop_images/xm-banner-3-mobile.webp",
+            "link": "/collections/all"
+          }
+        },
+        "s4": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/xm-banner-4.webp",
+            "image_mobile": "shopify://shop_images/xm-banner-4-mobile.webp",
             "link": "/collections/all"
           }
         }
       },
       "block_order": [
-        "s1"
+        "s1",
+        "s2",
+        "s3",
+        "s4"
       ],
       "settings": {
         "interval": 5
@@ -62,23 +91,40 @@
     },
     "brand_0": {
       "type": "xm-brand",
-      "settings": { "collection": "yamaha" }
+      "settings": {
+        "collection": "yamaha"
+      }
     },
     "brand_1": {
       "type": "xm-brand",
-      "settings": { "collection": "honda" }
+      "settings": {
+        "collection": "honda",
+        "backdrop": "shopify://shop_images/xm-nen-honda.webp",
+        "backdrop_mobile": "shopify://shop_images/xm-nen-honda.webp"
+      }
     },
     "brand_2": {
       "type": "xm-brand",
-      "settings": { "collection": "xe-nhap-khau" }
+      "settings": {
+        "collection": "xe-nhap-khau",
+        "backdrop": "shopify://shop_images/xm-nen-nhap-khau.webp",
+        "backdrop_mobile": "shopify://shop_images/xm-nen-nhap-khau.webp"
+      }
     },
     "brand_3": {
       "type": "xm-brand",
-      "settings": { "collection": "sym" }
+      "settings": {
+        "collection": "sym",
+        "backdrop_mobile": "shopify://shop_images/xm-nen-sym.webp"
+      }
     },
     "brand_4": {
       "type": "xm-brand",
-      "settings": { "collection": "vinfast" }
+      "settings": {
+        "collection": "vinfast",
+        "backdrop": "shopify://shop_images/xm-nen-vinfast.webp",
+        "backdrop_mobile": "shopify://shop_images/xm-nen-vinfast.webp"
+      }
     },
     "services": {
       "type": "xm-services",
@@ -87,14 +133,16 @@
           "type": "card",
           "settings": {
             "name": "Dịch vụ xe máy",
-            "link": "/blogs/news"
+            "link": "/blogs/news",
+            "image": "shopify://shop_images/xm-dich-vu-1.jpg"
           }
         },
         "c2": {
           "type": "card",
           "settings": {
             "name": "Dịch vụ tài chính",
-            "link": "/blogs/news"
+            "link": "/blogs/news",
+            "image": "shopify://shop_images/xm-dich-vu-2.jpg"
           }
         }
       },
@@ -115,7 +163,9 @@
     },
     "visit": {
       "type": "xm-visit",
-      "settings": {}
+      "settings": {
+        "image": "shopify://shop_images/xm-cua-hang.webp"
+      }
     }
   },
   "order": [
